@@ -127,21 +127,16 @@ main{flex:1;overflow-y:auto;padding:16px 16px 24px}
         <div class="ruta" id="ruta"></div>
       </div>
       <div class="card">
-        <h2 id="nivel-t">Nivel 1</h2>
-        <div class="bar"><i id="nivel-bar"></i></div>
-        <p class="sub" id="nivel-sub">Gana puntos para subir de nivel.</p>
-      </div>
-      <div class="card">
         <h2>Meta de hoy</h2>
         <div class="bar meta"><i id="meta-bar"></i></div>
         <p class="sub"><span class="num" id="meta-txt">0</span> de 50 puntos. Cada acierto suma 10, y a partir de 5 seguidos, 15.</p>
         <p class="sub" id="hoy-stats"></p>
       </div>
-      <div class="card">
-        <h2>Camino al N5</h2>
-        <div class="prog" id="prog"></div>
-        <p class="sub">El N5 pide los dos silabarios, unos 100 kanji y unas 800 palabras.</p>
-      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-entrenar" hidden>
+    <div class="wrap">
       <div class="card">
         <div class="rofila"><h2>Entrenamientos</h2><button type="button" class="rob" data-ro>Romaji: visible</button></div>
         <p class="sub">Para repasar a ratos. Los tres últimos usan las letras que hayas marcado en Kana.</p>
@@ -157,16 +152,6 @@ main{flex:1;overflow-y:auto;padding:16px 16px 24px}
         <button class="btn sec tr" type="button" data-train="debil"><span class="ic" style="--c:var(--k7)" lang="ja" aria-hidden="true">弱</span><span>Mis puntos débiles</span> <small>lo que más has fallado</small></button>
       </div>
       <div class="card">
-        <h2>Logros <span class="num sub" id="logros-n"></span></h2>
-        <div class="logros" id="logros"></div>
-      </div>
-      <div class="card tienda">
-        <h2>Tienda de Nigi</h2>
-        <p class="sub">Ganas gemas al terminar sesiones, con las sesiones perfectas, la meta diaria, las lecciones nuevas y cada 7 días de racha.</p>
-        <div class="lista" id="tienda"></div>
-        <button class="btn sec" type="button" data-resumen>Ver mi resumen del año</button>
-      </div>
-      <div class="card">
         <h2>Practicar solo una parte</h2>
         <div class="decks">
           <button class="btn sec" type="button" data-deck="hiragana">Hiragana</button>
@@ -174,6 +159,27 @@ main{flex:1;overflow-y:auto;padding:16px 16px 24px}
           <button class="btn sec" type="button" data-deck="kanji">Kanji</button>
           <button class="btn sec" type="button" data-deck="vocab">Vocabulario</button>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-logros" hidden>
+    <div class="wrap">
+      <div class="card">
+        <h2 id="nivel-t">Nivel 1</h2>
+        <div class="bar"><i id="nivel-bar"></i></div>
+        <p class="sub" id="nivel-sub">Gana puntos para subir de nivel.</p>
+      </div>
+      <div class="card">
+        <h2>Logros <span class="num sub" id="logros-n"></span></h2>
+        <p class="sub">Toca un logro conseguido para crear una imagen y compartirla en tus historias.</p>
+        <div class="logros" id="logros"></div>
+        <button class="btn sec" type="button" data-share-racha>Compartir mi racha</button>
+      </div>
+      <div class="card">
+        <h2>Camino al N5</h2>
+        <div class="prog" id="prog"></div>
+        <p class="sub">El N5 pide los dos silabarios, unos 100 kanji y unas 800 palabras.</p>
       </div>
     </div>
   </section>
@@ -201,6 +207,26 @@ main{flex:1;overflow-y:auto;padding:16px 16px 24px}
 .tile{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:7px 12px;font-family:var(--display);font-weight:700;font-size:18px;box-shadow:0 2px 0 var(--line);display:flex;flex-direction:column;align-items:center;line-height:1.25}
 .tile small{font-family:var(--body);font-weight:400;font-size:12px;color:var(--muted)}
 .tile.used{visibility:hidden}
+.grupo{border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.grupo>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;font-family:var(--display);font-size:16px}
+.grupo>summary::-webkit-details-marker{display:none}
+.grupo>summary span{margin-left:auto;font-family:var(--body);font-size:13px;color:var(--muted);font-weight:400}
+.grupo>summary::after{content:"▾";color:var(--accent);font-size:18px;transition:transform .2s}
+.grupo[open]>summary::after{transform:rotate(180deg)}
+.grupo[open]>summary{border-bottom:1px solid var(--line)}
+.grupo>.ruta,.grupo>.lista,.grupo>.dentro{padding:12px 14px 14px}
+.grupo>.dentro{display:flex;flex-direction:column;gap:12px}
+#ruta{gap:10px;padding:0}
+#vocab-lista{gap:10px}
+
+.tabs button{font-size:10.5px}.tabs button b{font-size:15px}
+.ov{position:fixed;inset:0;background:rgba(10,14,24,.82);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+.ovc{background:var(--surface);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;align-items:center;max-width:360px;width:100%;max-height:100%;overflow:auto}
+.ovc img{width:auto;max-width:100%;max-height:56vh;border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+button.logro{font-family:inherit;cursor:pointer}
+button.logro.on::after{content:" ↗";color:var(--seal)}
+
+.tabs{padding-left:4px;padding-right:4px}.tabs button{font-size:11px;padding:8px 0;min-width:0}.tabs button b{font-size:16px}
 .top h1{display:flex;align-items:center;gap:8px;white-space:nowrap;min-width:0;font-size:19px;overflow:hidden}
 .bandera{flex:none;width:30px;height:20px;border-radius:4px;background:radial-gradient(circle at 50% 50%,#d4432c 0 6px,#fff 6.6px);box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .top .chip{padding:5px 9px;gap:4px;font-size:12px;flex:none}
@@ -287,7 +313,8 @@ main{flex:1;overflow-y:auto;padding:16px 16px 24px}
     <div class="wrap">
       <p class="sub">Las explicaciones de lo que llevas dado. Abre un tema, léelo y practica justo debajo. Toca cualquier palabra en japonés para oírla.</p>
 
-      <details class="lecc" open><summary>1. Pronombres</summary><div class="cuerpo">
+      <details class="grupo" data-grupo="a:1" open><summary><b>Clase 1</b><span>temas 1 a 8</span></summary><div class="dentro">
+      <details class="lecc"><summary>1. Pronombres</summary><div class="cuerpo">
         <div class="tabla">
           <b lang="ja">わたし</b><i>watashi</i><span>yo</span>
           <b lang="ja">ぼく</b><i>boku</i><span>yo (lo dicen los chicos, más informal)</span>
@@ -399,7 +426,8 @@ main{flex:1;overflow-y:auto;padding:16px 16px 24px}
         <button class="btn sec" type="button" data-deck="vocab">Practicar vocabulario</button>
       </div></details>
 
-      <p class="sep">Clase 2 · Las partículas は も と の</p>
+      </div></details>
+      <details class="grupo" data-grupo="a:2"><summary><b>Clase 2 · Partículas は も と の</b><span>temas 9 a 13</span></summary><div class="dentro">
       <p class="sub">Una partícula es una letra pequeña que se pega DETRÁS de una palabra para decir qué pinta esa palabra en la frase. En español usamos palabras sueltas («de», «y», «también»); en japonés van pegadas detrás.</p>
 
       <details class="lecc"><summary>9. は (wa): de quién hablo</summary><div class="cuerpo">
@@ -444,7 +472,24 @@ main{flex:1;overflow-y:auto;padding:16px 16px 24px}
         <p>Y la Actividad 2 (rellenar huecos): mira qué tiene sentido. Si la segunda palabra es dueña de la tercera, va の; si son dos cosas sueltas, va と.</p>
         <button class="btn sec" type="button" data-train="part">Practicar frases como las de la ficha</button>
       </div></details>
+      </div></details>
 
+    </div>
+  </section>
+
+  <section class="view" id="v-tienda" hidden>
+    <div class="wrap">
+      <div class="card" style="align-items:center;text-align:center">
+        <div id="nigi-prev"></div>
+        <h2><span class="precio num" id="gemas2">0</span> gemas</h2>
+        <p class="sub">Así va Nigi ahora. Lo que compres se lo pones y quitas cuando quieras.</p>
+      </div>
+      <div class="card tienda">
+        <h2>Tienda de Nigi</h2>
+        <p class="sub">Ganas gemas al terminar sesiones, con las sesiones perfectas, la meta diaria, las lecciones nuevas y cada 7 días de racha.</p>
+        <div class="lista" id="tienda"></div>
+        <button class="btn sec" type="button" data-resumen>Ver mi resumen del año</button>
+      </div>
     </div>
   </section>
 
@@ -470,6 +515,7 @@ main{flex:1;overflow-y:auto;padding:16px 16px 24px}
       <div class="seg" role="group" aria-label="Silabario">
         <button type="button" data-script="hiragana" aria-pressed="true">Hiragana</button>
         <button type="button" data-script="katakana" aria-pressed="false">Katakana</button>
+        <button type="button" data-letras="kanji" aria-pressed="false">Kanji</button>
       </div>
       <div class="seg" role="group" aria-label="Al tocar">
         <button type="button" data-tap="marcar" aria-pressed="true">Tocar para marcar</button>
@@ -482,6 +528,11 @@ main{flex:1;overflow-y:auto;padding:16px 16px 24px}
 
   <section class="view" id="v-kanji" hidden>
     <div class="wrap">
+      <div class="seg" role="group" aria-label="Tipo de letra">
+        <button type="button" data-letras="hiragana" aria-pressed="false">Hiragana</button>
+        <button type="button" data-letras="katakana" aria-pressed="false">Katakana</button>
+        <button type="button" data-letras="kanji" aria-pressed="true">Kanji</button>
+      </div>
       <div class="seg" role="group" aria-label="Al tocar">
         <button type="button" data-tap="marcar" aria-pressed="true">Tocar para marcar</button>
         <button type="button" data-tap="oir" aria-pressed="false">Tocar para escuchar</button>
@@ -628,11 +679,21 @@ main{flex:1;overflow-y:auto;padding:16px 16px 24px}
 </style>
 <nav class="tabs" id="tabs" aria-label="Secciones">
   <button type="button" data-tab="hoy" aria-current="page"><b>今日</b>Hoy</button>
+  <button type="button" data-tab="entrenar"><b>練習</b>Entrenar</button>
   <button type="button" data-tab="aprende"><b>学ぶ</b>Aprende</button>
-  <button type="button" data-tab="kana"><b>あ</b>Kana</button>
-  <button type="button" data-tab="kanji"><b>字</b>Kanji</button>
+  <button type="button" data-tab="kana"><b>あ字</b>Letras</button>
   <button type="button" data-tab="clase"><b>先生</b>Clase</button>
+  <button type="button" data-tab="logros"><b>賞</b>Logros</button>
+  <button type="button" data-tab="tienda"><b>店</b>Tienda</button>
 </nav>
+<div class="ov" id="ov" hidden>
+  <div class="ovc">
+    <img id="ov-img" alt="Imagen del logro para compartir">
+    <button class="btn" type="button" id="ov-share">Compartir en Instagram u otra app</button>
+    <p class="sub" id="ov-txt" style="text-align:center">Mantén pulsada la imagen para guardarla en Fotos y súbela a tu historia.</p>
+    <button class="salir" type="button" id="ov-x">Cerrar</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="firebase-app-compat.js"></script>
@@ -762,7 +823,7 @@ function renderClase(){
   $("vocab-cuenta").textContent=ids.length?"("+ids.length+")":"";
   var h="",grupos={},orden=[];
   ids.forEach(function(id){var g=S.vocab[id].clase||"Sin clase";if(!grupos[g]){grupos[g]=[];orden.push(g);}grupos[g].push(id);});
-  orden.forEach(function(g){h+="<p class=\"sep\">"+esc(g)+" ("+grupos[g].length+")</p>";grupos[g].forEach(function(id){h+=vocabRow(S.vocab[id],id,true);});});
+  orden.forEach(function(g,gi){h+="<details class=\"grupo\" data-grupo=\"v:"+esc(g)+"\""+(abierto("v:"+g,gi===0)?" open":"")+"><summary><b>"+esc(g)+"</b><span>"+grupos[g].length+(grupos[g].length===1?" palabra":" palabras")+"</span></summary><div class=\"lista\">";grupos[g].forEach(function(id){h+=vocabRow(S.vocab[id],id,true);});h+="</div></details>";});
   $("vocab-lista").innerHTML=h||"<p class=\"sub\">Todavía no hay palabras. Añade las de tu última clase y entrarán en el repaso de hoy.</p>";
   var nids=Object.keys(S.notes).sort(function(a,b){return (S.notes[b].t||0)-(S.notes[a].t||0);});
   h="";nids.forEach(function(id){var n=S.notes[id];
@@ -776,9 +837,9 @@ function refresh(){
 }
 function go(t){
   tab=t;
-  ["login","hoy","aprende","kana","kanji","clase","quiz"].forEach(function(v){$("v-"+v).hidden=v!==t;});
+  ["login","hoy","entrenar","logros","aprende","kana","kanji","clase","tienda","quiz"].forEach(function(v){$("v-"+v).hidden=v!==t;});
   $("tabs").hidden=t==="quiz"||t==="login";
-  document.querySelectorAll("[data-tab]").forEach(function(b){if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+  document.querySelectorAll("[data-tab]").forEach(function(b){if(b.dataset.tab===(t==="kanji"?"kana":t))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   document.querySelector("main").scrollTop=0;
 }
 
@@ -1112,16 +1173,23 @@ var RUTA=[
 {id:"c2x",t:"Palabras de la ficha",ic:"本",ids:ids("c2x",1,13)},
 {id:"c2p",t:"Partículas は も と の",ic:"助",ids:[],extra:"part"},
 {id:"c2f",t:"Repaso de la clase 2",ic:"全",ids:[],extra:"todo2"}];
+var grupoAbierto={};
+document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.dataset&&d.dataset.grupo)grupoAbierto[d.dataset.grupo]=d.open;},true);
+function abierto(k,def){return grupoAbierto[k]!==undefined?grupoAbierto[k]:def;}
 function renderRuta(){
-  var done=S.stats.path||{},h="",next=false;
+  var done=S.stats.path||{},next=false,grupos=[],cur=null;
   RUTA.forEach(function(p,i){
-    var n=p.ids.filter(function(k){return S.vocab[k];}).length,c=done[p.id]||0,sig=!c&&!next;if(sig)next=true;
+    if(p.cab||!cur){cur={cab:p.cab||"Lecciones",h:"",n:0,ok:0,sig:false};grupos.push(cur);}
+    var n=p.ids.filter(function(k){return S.vocab[k];}).length,c=done[p.id]||0,sig=!c&&!next;if(sig){next=true;cur.sig=true;}
     var d=p.ids.length?n+(n===1?" palabra":" palabras"):(p.extra==="part"?"explicación y frases como las de la ficha":p.extra==="todo2"?"palabras de oído y partículas":"frases, gramática y situaciones");
     if(c)d+=" · hecha "+c+(c===1?" vez":" veces");
-    if(p.cab)h+="<p class=\"sep\">"+esc(p.cab)+"</p>";
-    h+="<button type=\"button\" class=\"paso"+(c?" hecho":"")+(sig?" sig":"")+"\" data-paso=\""+i+"\"><span class=\"nodo\" lang=\"ja\" aria-hidden=\"true\">"+p.ic+"</span><span>"+(sig?"<span class=\"ya\">EMPIEZA AQUÍ</span>":"")+"<b>"+(i+1)+". "+esc(p.t)+"</b><span class=\"d\">"+esc(d)+"</span></span></button>";
+    cur.n++;if(c)cur.ok++;
+    cur.h+="<button type=\"button\" class=\"paso"+(c?" hecho":"")+(sig?" sig":"")+"\" data-paso=\""+i+"\"><span class=\"nodo\" lang=\"ja\" aria-hidden=\"true\">"+p.ic+"</span><span>"+(sig?"<span class=\"ya\">EMPIEZA AQUÍ</span>":"")+"<b>"+(i+1)+". "+esc(p.t)+"</b><span class=\"d\">"+esc(d)+"</span></span></button>";
   });
-  $("ruta").innerHTML=h;
+  if(!next&&grupos.length)grupos[grupos.length-1].sig=true;
+  $("ruta").innerHTML=grupos.map(function(g){
+    return "<details class=\"grupo\" data-grupo=\"r:"+esc(g.cab)+"\""+(abierto("r:"+g.cab,g.sig)?" open":"")+"><summary><b>"+esc(g.cab)+"</b><span>"+g.ok+" de "+g.n+" lecciones</span></summary><div class=\"ruta\">"+g.h+"</div></details>";
+  }).join("");
 }
 function startStep(i){
   if(!guard())return;
@@ -1200,7 +1268,7 @@ function renderTienda(){
     else btn="<button type=\"button\" class=\"mini\" data-compra=\""+it.id+"\">Comprar</button>";
     h+="<div class=\"item\"><div class=\"txt\"><b>"+esc(it.t)+(it.id==="freeze"?" · tienes "+(st.fz||0):"")+"</b><small>"+esc(it.d)+"</small></div>"+(it.p&&!(own[it.id])?"<span class=\"precio num\">"+it.p+"</span>":"")+btn+"</div>";
   });
-  $("tienda").innerHTML=h;
+  $("tienda").innerHTML=h;$("nigi-prev").innerHTML=nigi("feliz",130);$("gemas2").textContent=st.gems||0;
   var t=today(),hoy=st.last===t,viva=rachaViva(),n=viva?(st.streak||0):0,hora=new Date().getHours(),msg,humor="feliz";
   if(!st.xp){msg="¡Hola! Soy Nigi. Empieza por la primera lección de la ruta y gana tus primeras gemas.";}
   else if(hoy){msg="¡Hecho por hoy! Llevas "+n+(n===1?" día":" días")+" de racha. Cada sesión te da gemas.";humor="fiesta";}
@@ -1215,13 +1283,13 @@ function verResumen(){
   $("quiz").innerHTML="<div class=\"card wrapy\">"+nigi("fiesta",110,true)+"<h2>Tu "+a+" en japonés</h2><p class=\"sub\">Esto es lo que has hecho este año con Nigi.</p><div class=\"wgrid\">"
     +c(y.dias,"días practicados")+c(y.xp,"puntos")+c(y.ses,"sesiones")+c(pct+" %","de acierto")+c(Math.max(y.best||0,st.streak||0),"mejor racha")+c(count(S.vocab),"palabras en tu lista")
     +c(count(S.hiragana)+count(S.katakana),"kana marcados")+c(count(S.kanji),"kanji marcados")+c(y.lec||0,"lecciones hechas")+c(y.gem||0,"gemas ganadas")
-    +"</div><p class=\"sub\">Nivel "+nivel(st.xp)+" · "+nombreNivel(nivel(st.xp))+". Los días, sesiones y gemas se cuentan desde el 22 de diciembre de 2026.</p><button type=\"button\" class=\"btn g\" data-volver>Volver</button></div>";
+    +"</div><p class=\"sub\">Nivel "+nivel(st.xp)+" · "+nombreNivel(nivel(st.xp))+". Los días, sesiones y gemas se cuentan desde el 22 de diciembre de 2026.</p><button type=\"button\" class=\"btn g\" data-share-anio>Compartir mi resumen</button><button type=\"button\" class=\"btn g\" data-volver>Volver</button></div>";
   go("quiz");
 }
 document.addEventListener("click",function(e){
   var b=e.target.closest("[data-compra]");if(b){comprar(b.dataset.compra);return;}
   if(e.target.closest("[data-resumen]")){verResumen();return;}
-  if(e.target.closest("[data-volver]")){go("hoy");refresh();}
+  if(e.target.closest("[data-volver]")){go("tienda");refresh();}
 });
 function normStats(d){
   var o=clone(d||{});["xp","streak","last","dayXp","day","dayN","dayOk","best","perf","gems","fz"].forEach(function(k){o[k]=+o[k]||0;});
@@ -1229,6 +1297,42 @@ function normStats(d){
   if(typeof o.eq!=="string")o.eq="";
   return o;
 }
+/* ---------- Imágenes para compartir (historias de Instagram, 1080 x 1920) ---------- */
+var ovFile=null;
+function compartir(o){
+  var W=1080,H=1920,cv=document.createElement("canvas");cv.width=W;cv.height=H;var x=cv.getContext("2d");
+  var F='"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif';
+  var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#1c3278");g.addColorStop(0.6,"#4d74dc");g.addColorStop(1,"#d4432c");x.fillStyle=g;x.fillRect(0,0,W,H);
+  [[420,"rgba(255,255,255,.05)"],[340,"rgba(255,255,255,.07)"],[250,"rgba(255,120,95,.6)"]].forEach(function(c){x.fillStyle=c[1];x.beginPath();x.arc(W-110,230,c[0],0,Math.PI*2);x.fill();});
+  x.fillStyle="#fff";x.fillRect(90,150,96,64);x.fillStyle="#d4432c";x.beginPath();x.arc(138,182,19,0,Math.PI*2);x.fill();
+  x.fillStyle="#fff";x.textAlign="left";x.textBaseline="middle";x.font="800 54px "+F;x.fillText("Nihongo N5",210,184);
+  function lineas(t,font,y,lh,max){x.font=font;var ws=String(t).split(" "),l="",n=0;ws.forEach(function(w){var p=l?l+" "+w:w;if(x.measureText(p).width>max&&l){x.fillText(l,W/2,y+n*lh);n++;l=w;}else l=p;});if(l){x.fillText(l,W/2,y+n*lh);n++;}return y+n*lh;}
+  function texto(){
+    x.textAlign="center";x.fillStyle="rgba(255,255,255,.88)";x.font="700 50px "+F;x.fillText(String(o.titulo).toUpperCase(),W/2,1130);
+    x.fillStyle="#fff";var y=lineas(o.grande,"800 108px "+F,1260,124,930)+40;
+    x.fillStyle="rgba(255,255,255,.92)";(o.lineas||[]).forEach(function(t){y=lineas(t,"500 52px "+F,y,74,930);});
+    x.fillStyle="rgba(255,255,255,.75)";x.font="500 40px "+F;x.fillText("Aprendiendo japonés · camino al JLPT N5",W/2,H-140);
+    cv.toBlob(function(b){
+      if(!b){toast("No se pudo crear la imagen");return;}
+      try{ovFile=new File([b],"nihongo-logro.png",{type:"image/png"});}catch(e){ovFile=null;}
+      $("ov-img").src=URL.createObjectURL(b);
+      var puede=false;try{puede=!!(ovFile&&navigator.canShare&&navigator.canShare({files:[ovFile]}));}catch(e){}
+      $("ov-share").hidden=!puede;$("ov").hidden=false;
+    },"image/png");
+  }
+  var im=new Image();im.onload=function(){x.drawImage(im,W/2-290,400,580,580);texto();};im.onerror=texto;
+  im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(nigi("fiesta",580).replace("<svg ","<svg xmlns=\"http://www.w3.org/2000/svg\" "));
+}
+function pie(){var st=S.stats,n=rachaViva()?(st.streak||0):0;return ["Racha de "+n+(n===1?" día":" días")+" · Nivel "+nivel(st.xp)+" "+nombreNivel(nivel(st.xp)),(st.xp||0)+" puntos · "+count(S.vocab)+" palabras"];}
+document.addEventListener("click",function(e){
+  var t=e.target,l=t.closest("[data-logro]");
+  if(l){compartir({titulo:"Logro conseguido",grande:l.dataset.logro,lineas:pie()});return;}
+  if(t.closest("[data-share-racha]")){var n=rachaViva()?(S.stats.streak||0):0;compartir({titulo:"Mi racha de japonés",grande:n+(n===1?" día seguido":" días seguidos"),lineas:pie().slice(1)});return;}
+  if(t.closest("[data-share-anio]")){var y=anio();compartir({titulo:"Mi "+new Date().getFullYear()+" en japonés",grande:y.dias+(y.dias===1?" día practicando":" días practicando"),lineas:[y.xp+" puntos · "+y.ses+" sesiones",(y.n?Math.round(y.ok/y.n*100):0)+" % de acierto · mejor racha "+Math.max(y.best||0,S.stats.streak||0)]});return;}
+  if(t.id==="ov-x"||t.id==="ov"){$("ov").hidden=true;return;}
+  if(t.id==="ov-share"&&ovFile){try{navigator.share({files:[ovFile]}).catch(function(err){if(!err||err.name!=="AbortError")toast("No se pudo abrir el menú de compartir. Guarda la imagen manteniéndola pulsada");});}catch(err){toast("Guarda la imagen manteniéndola pulsada");}}
+});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-letras]");if(!b)return;if(b.dataset.letras==="kanji"){go("kanji");return;}script=b.dataset.letras;go("kana");renderKana();});
 /* ---------- Niveles y logros ---------- */
 var NIVELES=["Principiante","Aprendiz","Estudiante","Viajero","Residente","Senpai","Sensei"];
 function nivel(xp){return Math.floor(Math.sqrt((xp||0)/100))+1;}
@@ -1245,7 +1349,7 @@ function renderJuego(){
   $("nivel-t").textContent="Nivel "+n+" · "+nombreNivel(n);
   $("nivel-bar").style.width=Math.min(100,(xp-a)/(b-a)*100)+"%";
   $("nivel-sub").textContent="Te faltan "+(b-xp)+" puntos para el nivel "+(n+1)+". Récord de racha: "+Math.max(S.stats.best||0,S.stats.streak||0)+(Math.max(S.stats.best||0,S.stats.streak||0)===1?" día.":" días.");
-  var L=logros(),h="",on=0;L.forEach(function(l){if(l[1])on++;h+="<span class=\"logro"+(l[1]?" on":"")+"\">"+esc(l[0])+"</span>";});
+  var L=logros(),h="",on=0;L.forEach(function(l){if(l[1]){on++;h+="<button type=\"button\" class=\"logro on\" data-logro=\""+esc(l[0])+"\">"+esc(l[0])+"</button>";}else h+="<span class=\"logro\">"+esc(l[0])+"</span>";});
   $("logros").innerHTML=h;$("logros-n").textContent="("+on+" de "+L.length+")";
   var st=S.stats,hoy=st.day===today();
   $("hoy-stats").textContent=hoy&&st.dayN?"Hoy llevas "+st.dayN+" respuestas con un "+Math.round((st.dayOk||0)/st.dayN*100)+" % de acierto.":"Hoy todavía no has practicado.";

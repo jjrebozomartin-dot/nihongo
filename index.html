@@ -43,7 +43,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .chip.racha b{color:var(--seal)}
 </style>
 <header class="top">
-  <h1><i class="bandera" aria-hidden="true"></i>Nihongo <span>N5</span></h1>
+  <h1><i class="bandera" aria-hidden="true"></i><span id="nigi-top"></span>Nihongo <span>N5</span></h1>
   <div class="chip racha" title="Días seguidos practicando"><b class="num" id="racha">0</b> días</div>
   <div class="chip" title="Puntos totales"><b class="num" id="xp">0</b> pts</div>
   <div class="chip gema" title="Gemas"><b class="num" id="gemas">0</b></div>
@@ -140,6 +140,8 @@ main{flex:1;overflow-y:auto;padding:16px 16px 24px}
       <div class="card">
         <div class="rofila"><h2>Entrenamientos</h2><button type="button" class="rob" data-ro>Romaji: visible</button></div>
         <p class="sub">Para repasar a ratos. Los tres últimos usan las letras que hayas marcado en Kana.</p>
+        <button class="btn sec tr" type="button" data-train="tarjetas"><span class="ic" style="--c:var(--k4)" lang="ja" aria-hidden="true">絵</span><span>Tarjetas con dibujo</span> <small>ves el dibujo, adivinas la palabra en japonés y le das la vuelta</small></button>
+        <button class="btn sec tr" type="button" data-train="tarjetas2"><span class="ic" style="--c:var(--k8)" lang="ja" aria-hidden="true">札</span><span>Tarjetas de todo</span> <small>todas tus palabras, por las dos caras</small></button>
         <button class="btn sec tr" type="button" data-train="pron"><span class="ic" style="--c:var(--k9)" lang="ja" aria-hidden="true">私</span><span>Pronombres</span> <small>yo, tú, él, ella, nosotros, vosotros, ellos y ellas, hasta que salgan solos</small></button>
         <button class="btn sec tr" type="button" data-train="part"><span class="ic" style="--c:var(--k3)" lang="ja" aria-hidden="true">助</span><span>Partículas は も と の</span> <small>huecos y frases como las de la ficha: «el gato de Ana y mi tío»</small></button>
         <button class="btn sec tr" type="button" data-train="frases"><span class="ic" style="--c:var(--k1)" lang="ja" aria-hidden="true">文</span><span>Frases con pronombres</span> <small>construye y lee frases como las de la ficha</small></button>
@@ -165,10 +167,12 @@ main{flex:1;overflow-y:auto;padding:16px 16px 24px}
 
   <section class="view" id="v-logros" hidden>
     <div class="wrap">
+      <div class="card" id="cal"></div>
       <div class="card">
         <h2 id="nivel-t">Nivel 1</h2>
         <div class="bar"><i id="nivel-bar"></i></div>
         <p class="sub" id="nivel-sub">Gana puntos para subir de nivel.</p>
+        <details class="grupo" data-grupo="niv"><summary><b>Todos los niveles</b><span>15 iconos</span></summary><div class="lista" id="niveles"></div></details>
       </div>
       <div class="card">
         <h2>Logros <span class="num sub" id="logros-n"></span></h2>
@@ -207,6 +211,54 @@ main{flex:1;overflow-y:auto;padding:16px 16px 24px}
 .tile{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:7px 12px;font-family:var(--display);font-weight:700;font-size:18px;box-shadow:0 2px 0 var(--line);display:flex;flex-direction:column;align-items:center;line-height:1.25}
 .tile small{font-family:var(--body);font-weight:400;font-size:12px;color:var(--muted)}
 .tile.used{visibility:hidden}
+.nigi .ng-c{animation:ng-resp 2.6s ease-in-out infinite;transform-origin:60px 106px}
+@keyframes ng-resp{0%,100%{transform:scale(1,1)}50%{transform:scale(1.035,.965)}}
+.nigi .ng-o{animation:ng-parp 4.2s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ng-parp{0%,92%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.08)}}
+.nigi.fiesta .ng-o,.nigi.triste .ng-o,.nigi.sueno .ng-o{animation:none}
+.nigi .ng-lag{animation:ng-lag 1.7s ease-in infinite}
+@keyframes ng-lag{0%{transform:translateY(-3px);opacity:0}20%{opacity:1}100%{transform:translateY(24px);opacity:0}}
+.nigi .ng-z{animation:ng-z 2.6s ease-in-out infinite}
+@keyframes ng-z{0%{transform:translate(0,8px);opacity:0}40%{opacity:1}100%{transform:translate(8px,-10px);opacity:0}}
+.nigi .ng-conf{animation:ng-conf .9s ease-in-out infinite alternate;transform-origin:60px 60px}
+@keyframes ng-conf{from{transform:translateY(-5px) rotate(-7deg)}to{transform:translateY(7px) rotate(7deg)}}
+.nigi.fiesta .ng-c{animation:ng-salto .75s ease-in-out infinite}
+@keyframes ng-salto{0%,100%{transform:translateY(0) scale(1,1)}45%{transform:translateY(-8px) scale(.98,1.03)}}
+.nigi.triste .ng-c{animation:ng-resp 3.6s ease-in-out infinite}
+.nv{--s:32px;display:inline-flex;align-items:center;justify-content:center;width:var(--s);height:var(--s);border-radius:50%;background:hsl(var(--h) 62% 42%);color:#fff;font-family:var(--display);font-weight:800;font-size:calc(var(--s)*.55);box-shadow:inset 0 -3px 0 rgba(0,0,0,.22);vertical-align:middle;flex:none;line-height:1}
+#nivel-t{display:flex;align-items:center;gap:10px}
+.paso.bloq .nodo{background:#98a2b5;box-shadow:0 6px 0 #6d7890}.paso.bloq b{color:var(--muted)}
+.paso.exa:not(.bloq):not(.hecho):not(.sig) .nodo{background:#7a4fb3;box-shadow:0 6px 0 #563585}
+.mt{font-size:18px}
+.cuento{display:flex;flex-direction:column;gap:10px}
+.narr{margin:6px 0 0;color:var(--muted);font-size:14px;font-style:italic}.narr.ok{font-style:normal}
+.linc{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}
+.linc .quien{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--muted)}.linc.yo .quien{color:var(--seal)}
+.glob{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.linc.yo .glob{background:var(--soft)}
+.glob b{font-family:var(--display);font-size:19px;overflow-wrap:anywhere}.glob .lec{font-size:13px;color:var(--muted)}.glob .tr{font-size:14px}
+.sinro .glob .lec{display:none}
+.preguntac .lista{gap:8px}.preguntac .op{min-height:0;padding:12px;text-align:left}
+.llamada{background:#131a2a;border:0;align-items:center;text-align:center;padding:20px 16px}
+.llamada .glob{background:#fff;color:#172033;width:100%;align-items:center}.llamada .glob .lec{color:#5b6780}
+.lienzo.gr{width:min(100%,340px)}.lienzo.gr span{font-size:250px}
+.calcab{display:flex;align-items:center;gap:14px}
+.calfu svg{width:66px;height:66px;display:block}.calfu.off{filter:grayscale(1);opacity:.45}
+.calnum{font-family:var(--display);font-weight:800;font-size:58px;line-height:1;color:var(--seal);display:block}
+.calt{color:var(--muted);font-size:14px}
+.calnav{display:flex;align-items:center;justify-content:space-between;text-transform:capitalize}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cals span{text-align:center;font-size:12px;color:var(--muted)}
+.cd{position:relative;aspect-ratio:1;border-radius:10px;background:var(--soft);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.cd i{font-style:normal;font-size:11px;color:var(--muted);position:relative;padding-bottom:2px}
+.cd svg{position:absolute;left:18%;top:4%;width:64%;height:64%}
+.cd.f{background:#ffe3c7}.cd.p{background:#d6e8fa}.cd.f i,.cd.p i{color:#172033;font-weight:700}
+.cd.hoy{outline:2px solid var(--accent);outline-offset:1px}
+#nigi-top{flex:none;display:flex;margin:-4px 0}
+@media (max-width:430px){.top .bandera{display:none}}
+.pic{font-size:84px;line-height:1.15}
+.item .nigi{flex:none}
+
 .grupo{border:1px solid var(--line);border-radius:16px;background:var(--surface)}
 .grupo>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;font-family:var(--display);font-size:16px}
 .grupo>summary::-webkit-details-marker{display:none}
@@ -482,7 +534,11 @@ button.logro.on::after{content:" ↗";color:var(--seal)}
       <div class="card" style="align-items:center;text-align:center">
         <div id="nigi-prev"></div>
         <h2><span class="precio num" id="gemas2">0</span> gemas</h2>
-        <p class="sub">Así va Nigi ahora. Lo que compres se lo pones y quitas cuando quieras.</p>
+        <p class="sub">Así va Nigi ahora. Puede llevar a la vez una cosa en la cabeza, otra en la cara, otra al cuello y otra en la mano.</p>
+      </div>
+      <div class="card">
+        <div class="rofila"><h2>Mi inventario</h2><button type="button" class="rob" data-desnudar>Quitar todo</button></div>
+        <div class="lista" id="inventario"></div>
       </div>
       <div class="card tienda">
         <h2>Tienda de Nigi</h2>
@@ -518,10 +574,11 @@ button.logro.on::after{content:" ↗";color:var(--seal)}
         <button type="button" data-letras="kanji" aria-pressed="false">Kanji</button>
       </div>
       <div class="seg" role="group" aria-label="Al tocar">
-        <button type="button" data-tap="marcar" aria-pressed="true">Tocar para marcar</button>
-        <button type="button" data-tap="oir" aria-pressed="false">Tocar para escuchar</button>
+        <button type="button" data-tap="marcar" aria-pressed="true">Marcar</button>
+        <button type="button" data-tap="oir" aria-pressed="false">Escuchar</button>
+        <button type="button" data-tap="trazar" aria-pressed="false">Trazar</button>
       </div>
-      <p class="sub">Toca cada letra que te haya enseñado el profesor, o el botón de la izquierda para añadir la fila entera. Solo te preguntaré las marcadas. La barra verde muestra cuánto la dominas.</p>
+      <p class="sub">Elige arriba qué pasa al tocar una letra: marcarla como aprendida, escucharla o practicar su trazo con el dedo o el lápiz. Toca cada letra que te haya enseñado el profesor, o el botón de la izquierda para añadir la fila entera. Solo te preguntaré las marcadas. La barra verde muestra cuánto la dominas.</p>
       <div class="wrap" id="kana-grid" style="gap:6px"></div>
     </div>
   </section>
@@ -534,8 +591,9 @@ button.logro.on::after{content:" ↗";color:var(--seal)}
         <button type="button" data-letras="kanji" aria-pressed="true">Kanji</button>
       </div>
       <div class="seg" role="group" aria-label="Al tocar">
-        <button type="button" data-tap="marcar" aria-pressed="true">Tocar para marcar</button>
-        <button type="button" data-tap="oir" aria-pressed="false">Tocar para escuchar</button>
+        <button type="button" data-tap="marcar" aria-pressed="true">Marcar</button>
+        <button type="button" data-tap="oir" aria-pressed="false">Escuchar</button>
+        <button type="button" data-tap="trazar" aria-pressed="false">Trazar</button>
       </div>
       <p class="sub">Los kanji del N5. Toca los que ya hayas visto en clase para que entren en tus repasos. <span class="num" id="kanji-cuenta"></span></p>
       <div class="kgrid" id="kanji-grid"></div>
@@ -780,7 +838,7 @@ function dueCount(){var t=today(),n=0;["hiragana","katakana","kanji","vocab"].fo
 function renderTop(){
   var st=S.stats;
   $("racha").textContent=rachaViva()?(st.streak||0):0;
-  $("xp").textContent=corto(st.xp||0);$("gemas").textContent=corto(st.gems||0);
+  $("xp").textContent=corto(st.xp||0);$("gemas").textContent=corto(st.gems||0);$("nigi-top").innerHTML=nigi("feliz",36);
 }
 function corto(n){return n>=10000?Math.floor(n/1000)+"k":n>=1000?(Math.floor(n/100)/10).toString().replace(".",",")+"k":String(n);}
 function renderHoy(){
@@ -846,6 +904,7 @@ function go(t){
 /* ---------- Marcar lo aprendido ---------- */
 function toggle(deck,c){
   if(tapMode==="oir"){speak(deck==="kanji"?KANJI[c].y.split("・")[0]:c);return;}
+  if(tapMode==="trazar"){abrirTrazo(deck,c);return;}
   if(!guard())return;
   if(S[deck][c])delete S[deck][c];else S[deck][c]={b:0,d:today()};
   saveDoc(deck);refresh();
@@ -855,6 +914,7 @@ $("kana-grid").addEventListener("click",function(e){
   if(cell)toggle(script,cell.dataset.c);
   else if(row){
     if(tapMode==="oir"){speak(Array.from(ROWS[+row.dataset.row][script==="hiragana"?1:2]).join("、"));return;}
+    if(tapMode==="trazar"){abrirTrazo(script,Array.from(ROWS[+row.dataset.row][script==="hiragana"?1:2])[0]);return;}
     if(!guard())return;
     var chars=Array.from(ROWS[+row.dataset.row][script==="hiragana"?1:2]),deck=S[script];
     var all=chars.every(function(c){return deck[c];});
@@ -935,7 +995,7 @@ function renderCard(){
   if(c.type==="build"){buildCard(c,h);return;}
   if(c.type==="type"){typeCard(c,h);$("q-in").focus();return;}
   if(c.type==="trace"){traceCard(c,h);return;}
-  if(c.listen)h+=listenHead(c.et,c.say,c.p);else h+="<div class=\"preg\"><span class=\"et\">"+esc(c.et)+"</span><span class=\"p"+(c.pjp&&Array.from(c.p).length<=3?"":" txt")+"\""+(c.pjp?" lang=\"ja\"":"")+">"+esc(c.p)+"</span>"+(c.sub?"<span class=\"lec"+(c.sube?" es":"")+"\">"+esc(c.sub)+"</span>":"")+(c.say&&c.pjp&&c.et!=="¿Cómo se lee?"&&!/＿/.test(c.p)?oirBtn(c.say,"Escuchar"):"")+"</div>";
+  if(c.listen)h+=listenHead(c.et,c.say,c.p);else h+="<div class=\"preg\"><span class=\"et\">"+esc(c.et)+"</span>"+(c.pic?"<span class=\"pic\" aria-hidden=\"true\">"+c.pic+"</span>":"")+"<span class=\"p"+(c.pjp&&Array.from(c.p).length<=3?"":" txt")+"\""+(c.pjp?" lang=\"ja\"":"")+">"+esc(c.p)+"</span>"+(c.sub?"<span class=\"lec"+(c.sube?" es":"")+"\">"+esc(c.sub)+"</span>":"")+(c.say&&c.pjp&&c.et!=="¿Cómo se lee?"&&!/＿/.test(c.p)?oirBtn(c.say,"Escuchar"):"")+"</div>";
   if(c.ops){h+="<div class=\"ops\">";c.ops.forEach(function(o,i){h+="<button type=\"button\" class=\"op"+(c.ojp?" jp":"")+(c.osm?" sm":"")+"\" data-op=\""+i+"\""+(c.ojp?" lang=\"ja\"":"")+">"+esc(o)+(c.osub&&c.osub[o]?"<small lang=\"es\">"+esc(c.osub[o])+"</small>":"")+"</button>";});h+="</div>";}
   else h+="<button type=\"button\" class=\"btn\" id=\"q-ver\">Ver respuesta</button>";
   h+="<div class=\"fb\" id=\"q-fb\" hidden></div>";
@@ -951,7 +1011,7 @@ function grade(c,ok){
 function resolve(ok){
   var c=Q.cards[Q.i];grade(c,ok);
   if(ok){Q.ok++;Q.combo=(Q.combo||0)+1;Q.xp+=Q.combo>=5?15:10;}else{Q.combo=0;}
-  if(!ok&&!c.again){var r=clone(c);r.again=true;r.due=false;Q.cards.push(r);}
+  if(!ok&&!c.again&&!Q.exam){var r=clone(c);r.again=true;r.due=false;Q.cards.push(r);}
   var ln=$("q-linea"),inp=$("q-in");if(ln)ln.classList.add(ok?"bien":"mal");if(inp)inp.classList.add(ok?"bien":"mal");
   var fb=$("q-fb");fb.hidden=false;fb.className="fb "+(ok?"bien":"mal");
   fb.innerHTML="<div class=\"fbcab\">"+nigi(ok?"feliz":"triste",44)+"<b>"+(ok?(Q.combo>=3?"<span class=\"combo\">¡"+Q.combo+" seguidas!</span>":"Correcto"):"La respuesta era: <span"+(c.ojp?" lang=\"ja\"":"")+">"+esc(c.ans)+"</span>")+"</b></div>"+(c.extra?"<span class=\"sub\">"+esc(c.extra)+"</span>":"")+(c.say?oirBtn(c.say,"Escuchar cómo se pronuncia"):"")+"<button type=\"button\" class=\"btn\" id=\"q-sig\">Continuar</button>";
@@ -959,29 +1019,38 @@ function resolve(ok){
 }
 function finish(){
   var tot=Q.cards.filter(function(c){return c.type!=="teach"&&c.type!=="lista"&&c.type!=="chuleta";}).length||1;
-  var st=S.stats,t=today(),n0=nivel(st.xp),perfect=Q.ok===tot,extra=[],g=5,y=anio();
-  if(!st.hitos||typeof st.hitos!=="object")st.hitos={};if(!st.own||typeof st.own!=="object")st.own={};
-  if(Q.step){if(!st.path||typeof st.path!=="object")st.path={};if(!st.path[Q.step]){g+=20;extra.push("Lección nueva completada: +20 gemas");}else extra.push("Lección completada");st.path[Q.step]=(st.path[Q.step]||0)+1;y.lec=(y.lec||0)+1;}
+  var st=S.stats,t=today(),n0=nivel(st.xp),perfect=Q.ok===tot&&!Q.noperf,extra=[],g=5,y=anio(),pct=Math.round(Q.ok/tot*100),d;
+  ["hitos","own","path","exam","cal"].forEach(function(k){if(!st[k]||typeof st[k]!=="object")st[k]={};});
+  var aprobado=!Q.exam||pct>=80;
+  if(Q.exam){
+    if(aprobado){if(!st.exam[Q.exam]){g+=50;extra.push("¡Examen aprobado! +50 gemas. Se abre la siguiente clase");}else extra.push("Examen aprobado otra vez");st.exam[Q.exam]=1;}
+    else extra.push("No llega al 80 %. Repasa la clase y vuelve a intentarlo");
+  }
+  if(Q.step&&aprobado){if(!st.path[Q.step]){g+=20;extra.push("Lección nueva completada: +20 gemas");}else if(!Q.exam)extra.push("Lección completada");st.path[Q.step]=(st.path[Q.step]||0)+1;y.lec=(y.lec||0)+1;}
   if(perfect){Q.xp+=20;g+=10;st.perf=(st.perf||0)+1;y.perf=(y.perf||0)+1;extra.push("Sesión perfecta: +20 puntos y +10 gemas");}
+  if((st.x2||0)>Date.now()){Q.xp*=2;extra.push("Doble de puntos activo: puntos ×2");}
   if(st.day!==t){st.day=t;st.dayXp=0;st.dayN=0;st.dayOk=0;}
   var antes=st.dayXp||0;
   st.dayXp=antes+Q.xp;st.xp=(st.xp||0)+Q.xp;st.dayN=(st.dayN||0)+tot;st.dayOk=(st.dayOk||0)+Q.ok;
   if(st.last!==t){
     var hueco=st.last?t-st.last-1:0;
-    if(st.last&&hueco>0&&hueco<=(st.fz||0)){st.fz-=hueco;st.streak=(st.streak||0)+1;extra.push(hueco===1?"Un protector ha salvado tu racha":"Tus protectores han salvado tu racha");}
+    if(st.last&&st.streak&&!Object.keys(st.cal).length){for(d=st.last-st.streak+1;d<=st.last;d++)st.cal[d]=1;}
+    if(st.last&&hueco>0&&hueco<=(st.fz||0)){st.fz-=hueco;st.fzu=(st.fzu||0)+hueco;for(d=st.last+1;d<t;d++)st.cal[d]=2;st.streak=(st.streak||0)+1;extra.push(hueco===1?"Un protector ha salvado tu racha":"Tus protectores han salvado tu racha");}
     else st.streak=(st.last===t-1)?(st.streak||0)+1:1;
-    st.last=t;y.dias=(y.dias||0)+1;extra.push("Racha: "+st.streak+" "+(st.streak===1?"día":"días"));
+    st.last=t;st.cal[t]=1;y.dias=(y.dias||0)+1;extra.push("Racha: "+st.streak+" "+(st.streak===1?"día":"días"));
+    Object.keys(st.cal).forEach(function(k){if(+k<t-400)delete st.cal[k];});
     if(st.streak%7===0&&!st.hitos[st.streak]){st.hitos[st.streak]=1;var pr=st.streak>=365?1000:st.streak>=100?300:st.streak>=30?100:30;g+=pr;extra.push("Premio por "+st.streak+" días de racha: +"+pr+" gemas");}
     if(st.streak>=30&&!st.own.corona){st.own.corona=1;extra.push("¡30 días! Nigi gana la corona dorada");}
   }
   if((st.streak||0)>(st.best||0))st.best=st.streak;
   if(antes<50&&st.dayXp>=50){g+=10;extra.push("Meta de hoy cumplida: +10 gemas");}
   if(nivel(st.xp)>n0){g+=25;extra.push("Subes al nivel "+nivel(st.xp)+" · "+nombreNivel(nivel(st.xp))+": +25 gemas");}
-  st.gems=(st.gems||0)+g;
+  if((st.g2||0)>0){st.g2--;g*=2;extra.push("Doble de gemas usado: gemas ×2");}
+  st.gems=(st.gems||0)+g;st.gt=(st.gt||0)+g;st.ses=(st.ses||0)+1;
   y.xp=(y.xp||0)+Q.xp;y.ses=(y.ses||0)+1;y.n=(y.n||0)+tot;y.ok=(y.ok||0)+Q.ok;y.gem=(y.gem||0)+g;y.best=Math.max(y.best||0,st.streak||0);
   saveDoc("stats");
-  var pct=Math.round(Q.ok/tot*100),ne=pct>=90?3:pct>=70?2:1,est="★★★".slice(0,ne)+"<i>"+"★★★".slice(ne)+"</i>";
-  $("quiz").innerHTML="<div class=\"card fin\">"+nigi(pct>=70?"fiesta":"feliz",96,true)+"<span class=\"estrellas\" aria-label=\""+ne+" de 3 estrellas\">"+est+"</span><span class=\"big num\">+"+Q.xp+"</span><h2>puntos y <span class=\"precio num\">"+g+"</span> gemas</h2><p class=\"sub\">"+Q.ok+" aciertos de "+tot+" respuestas ("+pct+" %).</p>"+(extra.length?"<div class=\"extra\">"+extra.map(function(x){return "<span>"+esc(x)+"</span>";}).join("")+"</div>":"")+"<button type=\"button\" class=\"btn\" id=\"q-otra\">Otra ronda</button><button type=\"button\" class=\"btn sec\" id=\"q-fin\">Volver al inicio</button></div>";
+  var ne=pct>=90?3:pct>=70?2:1,est="★★★".slice(0,ne)+"<i>"+"★★★".slice(ne)+"</i>",sub=nivel(st.xp)>n0;
+  $("quiz").innerHTML='<div class="card fin">'+nigi(Q.exam&&!aprobado?"triste":pct>=70?"fiesta":"feliz",110,true)+(sub?iconoNivel(nivel(st.xp),64):"")+'<span class="estrellas" aria-label="'+ne+' de 3 estrellas">'+est+'</span><span class="big num">+'+Q.xp+'</span><h2>puntos y <span class="precio num">'+g+'</span> gemas</h2><p class="sub">'+Q.ok+" aciertos de "+tot+" respuestas ("+pct+' %).</p>'+(extra.length?'<div class="extra">'+extra.map(function(x){return "<span>"+esc(x)+"</span>";}).join("")+"</div>":"")+'<button type="button" class="btn" id="q-otra">'+(Q.exam&&!aprobado?"Repetir el examen":"Otra ronda")+'</button><button type="button" class="btn sec" id="q-fin">Volver al inicio</button></div>';
   Q.done=true;renderTop();
 }
 function leave(){Q=null;go("hoy");refresh();}
@@ -1153,6 +1222,18 @@ function chuletaCard(c,h){
    +"</div><p class=\"sub\">Para las frases de la ficha: parte por la «y», dale la vuelta a cada trozo con の y júntalos con と.</p></div><button type=\"button\" class=\"btn\" id=\"q-sig\">Empezar los ejercicios</button>";
   $("quiz").innerHTML=h;
 }
+/* ---------- Tarjetas con dibujo ---------- */
+var DIBUJO={"にく":"🥩","とりにく":"🍗","ぶたにく":"🐖","さかな":"🐟","こめ":"🌾","ごはん":"🍚","スープ":"🍲","フォーク":"🍴","ナイフ":"🔪","スプーン":"🥄","おさら":"🍽️","おはし":"🥢","やさい":"🥬","くだもの":"🍇","デザート":"🍰","メニュー":"📋","のみもの":"🥤","みず":"💧","おちゃ":"🍵","コーヒー":"☕","ジュース":"🧃","ビール":"🍺","しお":"🧂","さとう":"🍬","あぶら":"🫒","す":"🍶","ちゅうもん":"📝","おかいけい":"🧾","コップ":"🥛","いす":"🪑","ほん":"📖","ねこ":"🐱","いぬ":"🐶","くるま":"🚗","せんせい":"🧑‍🏫","かばん":"🎒","りんご":"🍎","かさ":"☂️","くつ":"👟","ぺん":"🖊️","じてんしゃ":"🚲","おじいさん":"👴","おばあさん":"👵","おとうさん":"👨","おかあさん":"👩","むすこ":"👦","むすめ":"👧","ともだち":"🤝","ペット":"🐾","かぞく":"👨‍👩‍👧","おはようございます":"🌅","こんにちは":"☀️","こんばんは":"🌙","おやすみなさい":"😴","さようなら":"👋","ありがとうございます":"🙏","ごめんなさい":"🙇","ただいま":"🏠","いただきます":"🥢","にほん":"🇯🇵","にほんじん":"🇯🇵","スペインじん":"🇪🇸","アメリカじん":"🇺🇸","かんこくじん":"🇰🇷","ちゅうごくじん":"🇨🇳","フランスじん":"🇫🇷","ドイツじん":"🇩🇪","イギリスじん":"🇬🇧","ロシアじん":"🇷🇺","メキシコじん":"🇲🇽","ブラジルじん":"🇧🇷"};
+function cardFlash(id,rev){
+  var v=S.vocab[id];if(!v)return null;var pic=DIBUJO[v.jp]||"";
+  if(rev)return {flash:true,et:"¿Qué significa? Piénsalo y dale la vuelta",p:v.jp,pjp:true,sub:v.lec||"",ans:(pic?pic+" ":"")+v.es,ops:null,deck:"vocab",key:id,due:(v.d||0)<=today(),say:v.jp,extra:v.lec||""};
+  return {flash:true,et:"¿Cómo se dice en japonés? Piénsalo y dale la vuelta",pic:pic,p:v.es,pjp:false,ans:v.jp,ojp:true,ops:null,deck:"vocab",key:id,due:(v.d||0)<=today(),say:v.jp,extra:v.lec||""};
+}
+function flashCards(soloDibujo){
+  var t=today(),ids=Object.keys(S.vocab).filter(function(id){return !soloDibujo||DIBUJO[S.vocab[id].jp];});
+  var due=shuffle(ids.filter(function(id){return (S.vocab[id].d||0)<=t;})),rest=shuffle(ids.filter(function(id){return (S.vocab[id].d||0)>t;}));
+  return due.concat(rest).slice(0,12).map(function(id,i){return cardFlash(id,!soloDibujo&&i%3===2);}).filter(Boolean);
+}
 /* ---------- Ruta de lecciones ---------- */
 function ids(p,a,b){var o=[];for(var i=a;i<=b;i++)o.push(p+(i<10?"0":"")+i);return o;}
 var RUTA=[
@@ -1166,34 +1247,56 @@ var RUTA=[
 {id:"fam1",t:"Familia, primera parte",ic:"父",ids:ids("c1v",40,47)},
 {id:"fam2",t:"Familia, segunda parte",ic:"友",ids:ids("c1v",48,55)},
 {id:"nac",t:"Nacionalidades",ic:"国",ids:ids("p1v",1,10),extra:"frases"},
+{id:"cu1",t:"Cuento: el día de Nigi",ic:"話",ids:[],extra:"cuento",ref:"c1"},
+{id:"ll1",t:"Llamada con Nigi",ic:"電",ids:[],extra:"llamada",ref:"l1"},
 {id:"final",t:"Repaso de la clase 1",ic:"全",ids:[],extra:"todo"},
-{id:"c2a",cab:"Clase 2",t:"Comida 1: carne, arroz y cubiertos",ic:"肉",ids:ids("c2v",1,11)},
-{id:"c2b",t:"Comida 2: verdura, fruta y bebidas",ic:"茶",ids:ids("c2v",12,21)},
-{id:"c2c",t:"Comida 3: en la mesa y la cuenta",ic:"塩",ids:ids("c2v",22,35)},
-{id:"c2x",t:"Palabras de la ficha",ic:"本",ids:ids("c2x",1,13)},
-{id:"c2p",t:"Partículas は も と の",ic:"助",ids:[],extra:"part"},
-{id:"c2f",t:"Repaso de la clase 2",ic:"全",ids:[],extra:"todo2"}];
+{id:"ex1",t:"Examen de la clase 1",ic:"試",ids:[],extra:"examen",ref:1},
+{id:"c2a",cab:"Clase 2",req:"ex1",t:"Comida 1: carne, arroz y cubiertos",ic:"肉",ids:ids("c2v",1,11)},
+{id:"c2b",req:"ex1",t:"Comida 2: verdura, fruta y bebidas",ic:"茶",ids:ids("c2v",12,21)},
+{id:"c2c",req:"ex1",t:"Comida 3: en la mesa y la cuenta",ic:"塩",ids:ids("c2v",22,35)},
+{id:"c2x",req:"ex1",t:"Palabras de la ficha",ic:"本",ids:ids("c2x",1,13)},
+{id:"c2p",req:"ex1",t:"Partículas は も と の",ic:"助",ids:[],extra:"part"},
+{id:"cu2",req:"ex1",t:"Cuento: en el restaurante",ic:"話",ids:[],extra:"cuento",ref:"c2"},
+{id:"ll2",req:"ex1",t:"Llamada: Nigi es el camarero",ic:"電",ids:[],extra:"llamada",ref:"l2"},
+{id:"c2f",req:"ex1",t:"Repaso de la clase 2",ic:"全",ids:[],extra:"todo2"},
+{id:"ex2",req:"ex1",t:"Examen de la clase 2",ic:"試",ids:[],extra:"examen",ref:2}];
 var grupoAbierto={};
 document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.dataset&&d.dataset.grupo)grupoAbierto[d.dataset.grupo]=d.open;},true);
 function abierto(k,def){return grupoAbierto[k]!==undefined?grupoAbierto[k]:def;}
+function bloqueado(p){return !!(p.req&&!((S.stats.exam||{})[p.req]));}
+function descPaso(p,n){
+  if(p.ids.length)return n+(n===1?" palabra":" palabras");
+  return {part:"explicación y frases como las de la ficha",todo2:"palabras de oído y partículas",todo:"frases, gramática y situaciones",cuento:"lee, escucha y responde",llamada:"Nigi te habla y tú contestas",examen:"20 preguntas · hay que sacar un 80 %"}[p.extra]||"";
+}
 function renderRuta(){
   var done=S.stats.path||{},next=false,grupos=[],cur=null;
   RUTA.forEach(function(p,i){
-    if(p.cab||!cur){cur={cab:p.cab||"Lecciones",h:"",n:0,ok:0,sig:false};grupos.push(cur);}
-    var n=p.ids.filter(function(k){return S.vocab[k];}).length,c=done[p.id]||0,sig=!c&&!next;if(sig){next=true;cur.sig=true;}
-    var d=p.ids.length?n+(n===1?" palabra":" palabras"):(p.extra==="part"?"explicación y frases como las de la ficha":p.extra==="todo2"?"palabras de oído y partículas":"frases, gramática y situaciones");
-    if(c)d+=" · hecha "+c+(c===1?" vez":" veces");
-    cur.n++;if(c)cur.ok++;
-    cur.h+="<button type=\"button\" class=\"paso"+(c?" hecho":"")+(sig?" sig":"")+"\" data-paso=\""+i+"\"><span class=\"nodo\" lang=\"ja\" aria-hidden=\"true\">"+p.ic+"</span><span>"+(sig?"<span class=\"ya\">EMPIEZA AQUÍ</span>":"")+"<b>"+(i+1)+". "+esc(p.t)+"</b><span class=\"d\">"+esc(d)+"</span></span></button>";
+    if(p.cab||!cur){cur={cab:p.cab||"Lecciones",h:"",n:0,ok:0,sig:false,bl:false};grupos.push(cur);}
+    var n=p.ids.filter(function(k){return S.vocab[k];}).length,c=done[p.id]||0,bl=bloqueado(p),sig=!c&&!next&&!bl;if(sig){next=true;cur.sig=true;}
+    var d=bl?"Aprueba antes el examen de la clase anterior":descPaso(p,n);
+    if(c&&!bl)d+=" · hecha "+c+(c===1?" vez":" veces");
+    cur.n++;if(c)cur.ok++;if(bl)cur.bl=true;
+    cur.h+='<button type="button" class="paso'+(c?" hecho":"")+(sig?" sig":"")+(bl?" bloq":"")+(p.extra==="examen"?" exa":"")+'" data-paso="'+i+'"><span class="nodo" lang="ja" aria-hidden="true">'+(bl?"鍵":p.ic)+'</span><span>'+(sig?'<span class="ya">EMPIEZA AQUÍ</span>':"")+'<b>'+(i+1)+". "+esc(p.t)+'</b><span class="d">'+esc(d)+'</span></span></button>';
   });
   if(!next&&grupos.length)grupos[grupos.length-1].sig=true;
   $("ruta").innerHTML=grupos.map(function(g){
-    return "<details class=\"grupo\" data-grupo=\"r:"+esc(g.cab)+"\""+(abierto("r:"+g.cab,g.sig)?" open":"")+"><summary><b>"+esc(g.cab)+"</b><span>"+g.ok+" de "+g.n+" lecciones</span></summary><div class=\"ruta\">"+g.h+"</div></details>";
+    return '<details class="grupo" data-grupo="r:'+esc(g.cab)+'"'+(abierto("r:"+g.cab,g.sig)?" open":"")+'><summary><b>'+esc(g.cab)+'</b><span>'+(g.bl?"bloqueada · ":"")+g.ok+" de "+g.n+' lecciones</span></summary><div class="ruta">'+g.h+'</div></details>';
   }).join("");
+}
+function examCards(n){
+  var c=[],j,t=today();
+  function v(pool,k,rev){shuffle(pool.filter(function(id){return S.vocab[id];})).slice(0,k).forEach(function(id){var x=makeCard({deck:"vocab",key:id,due:(S.vocab[id].d||0)<=t,rev:rev});if(x)c.push(x);});}
+  if(n===1){var p1=ids("c1v",1,55);v(p1,4,false);v(p1,4,true);for(j=0;j<3;j++)c.push(cardSitu());for(j=0;j<3;j++)c.push(cardGram());shuffle(PRONQ.slice()).slice(0,2).forEach(function(p){c.push(cardPron(p,1));});c.push(cardBuild(),cardBuild(),cardRead(),cardRead());}
+  else{var p2=ids("c2v",1,35).concat(ids("c2x",1,13));v(p2,4,false);v(p2,4,true);for(j=0;j<4;j++)c.push(cardPart());for(j=0;j<4;j++)c.push(cardNoTo());c.push(cardMo(),cardMo(),cardNo(),cardNo());}
+  return shuffle(c);
 }
 function startStep(i){
   if(!guard())return;
   var p=RUTA[i],have=p.ids.filter(function(k){return S.vocab[k];}),cards=[],t=today(),j;
+  if(bloqueado(p)){toast("Primero aprueba el examen de la clase anterior con un 80 % o más");return;}
+  if(p.extra==="cuento"){startCuento(p.ref,i);return;}
+  if(p.extra==="llamada"){startLlamada(p.ref,i);return;}
+  if(p.extra==="examen"){cards=examCards(p.ref);Q={cards:cards,i:0,ok:0,n:cards.length,xp:0,step:p.id,exam:p.id,restart:function(){startStep(i);}};go("quiz");renderCard();toast("Examen: sin segundas oportunidades. Necesitas un 80 %");return;}
   if(p.ids.length&&!have.length){toast("Esta lección usa el vocabulario de clase, que no está cargado");return;}
   function q(k,rev){var c=makeCard({deck:"vocab",key:k,due:(S.vocab[k].d||0)<=t,rev:rev,pool:have});if(c)cards.push(c);}
   if(have.length){cards.push({type:"lista",ids:have,t:p.t});shuffle(have.slice()).forEach(function(k){q(k,false);});}
@@ -1207,6 +1310,161 @@ function startStep(i){
   Q={cards:cards,i:0,ok:0,n:cards.length,xp:0,step:p.id,restart:function(){startStep(i);}};
   go("quiz");renderCard();
 }
+/* ---------- Cuentos, llamadas con Nigi y trazado libre ---------- */
+var M=null;
+var CUENTOS={
+c1:{t:"El día de Nigi",l:[
+{n:"Por la mañana, Nigi se despierta y ve a su madre."},
+{p:"Nigi",jp:"おはようございます。",ro:"ohayou gozaimasu",es:"Buenos días."},
+{p:"Mamá",jp:"おはようございます。",ro:"ohayou gozaimasu",es:"Buenos días."},
+{p:"Nigi",jp:"いってきます。",ro:"ittekimasu",es:"Me voy y luego vuelvo."},
+{p:"Mamá",jp:"いってらっしゃい。",ro:"itterasshai",es:"Ten cuidado, hasta luego."},
+{q:"¿Qué le dice la madre a Nigi cuando sale de casa?",ops:["Ten cuidado, hasta luego","Bienvenido a casa","Buenas noches"],ok:0},
+{n:"En la calle, Nigi conoce a un chico."},
+{p:"Nigi",jp:"こんにちは。わたしは ニギ です。",ro:"konnichiwa. watashi wa Nigi desu",es:"Hola. Yo soy Nigi."},
+{p:"Haruto",jp:"こんにちは。ぼくは はると です。",ro:"konnichiwa. boku wa Haruto desu",es:"Hola. Yo soy Haruto."},
+{p:"Nigi",jp:"はるとさんは にほんじん ですか。",ro:"Haruto-san wa nihonjin desu ka",es:"¿Haruto, eres japonés?"},
+{p:"Haruto",jp:"はい、にほんじん です。ニギさんは スペインじん ですか。",ro:"hai, nihonjin desu. Nigi-san wa supeinjin desu ka",es:"Sí, soy japonés. ¿Nigi, eres español?"},
+{p:"Nigi",jp:"いいえ、スペインじん じゃないです。にほんじん です。",ro:"iie, supeinjin janai desu. nihonjin desu",es:"No, no soy español. Soy japonés."},
+{q:"¿De dónde es Nigi?",ops:["De España","De Japón","De Corea"],ok:1},
+{p:"Haruto",jp:"かのじょは あいこ です。いもうと です。",ro:"kanojo wa Aiko desu. imouto desu",es:"Ella es Aiko. Es mi hermana menor."},
+{p:"Aiko",jp:"こんにちは。げんき ですか。",ro:"konnichiwa. genki desu ka",es:"Hola. ¿Estás bien?"},
+{p:"Nigi",jp:"はい、げんき です。ありがとうございます。",ro:"hai, genki desu. arigatou gozaimasu",es:"Sí, estoy bien. Gracias."},
+{q:"¿Quién es Aiko?",ops:["La madre de Haruto","La hermana menor de Haruto","La abuela de Nigi"],ok:1},
+{n:"Por la tarde, Nigi vuelve a casa y cena."},
+{p:"Nigi",jp:"ただいま。",ro:"tadaima",es:"Ya estoy en casa."},
+{p:"Mamá",jp:"おかえりなさい。",ro:"okaerinasai",es:"Bienvenido a casa."},
+{p:"Nigi",jp:"いただきます。",ro:"itadakimasu",es:"(Antes de comer) ¡Que aproveche!"},
+{p:"Nigi",jp:"ごちそうさまでした。",ro:"gochisousama deshita",es:"Gracias por la comida."},
+{q:"¿Qué dice Nigi justo antes de empezar a comer?",ops:["ごちそうさまでした","ただいま","いただきます"],ok:2},
+{p:"Nigi",jp:"おやすみなさい。",ro:"oyasuminasai",es:"Buenas noches."},
+{p:"Mamá",jp:"おやすみなさい。",ro:"oyasuminasai",es:"Buenas noches."}]},
+c2:{t:"En el restaurante",l:[
+{n:"Nigi y Haruto van a comer a un restaurante."},
+{p:"Camarero",jp:"こんにちは。",ro:"konnichiwa",es:"Buenas tardes."},
+{p:"Nigi",jp:"こんにちは。メニュー、おねがいします。",ro:"konnichiwa. menyuu, onegaishimasu",es:"Buenas tardes. El menú, por favor."},
+{p:"Nigi",jp:"ごはん と さかな、おねがいします。",ro:"gohan to sakana, onegaishimasu",es:"Arroz y pescado, por favor."},
+{p:"Haruto",jp:"ぼくも ごはん と さかな、おねがいします。",ro:"boku mo gohan to sakana, onegaishimasu",es:"Yo también arroz y pescado, por favor."},
+{q:"¿Qué pide Haruto?",ops:["Carne y sopa","Lo mismo que Nigi: arroz y pescado","Solo verdura"],ok:1},
+{p:"Camarero",jp:"のみものは？",ro:"nomimono wa?",es:"¿Y de beber?"},
+{p:"Nigi",jp:"みず、おねがいします。",ro:"mizu, onegaishimasu",es:"Agua, por favor."},
+{p:"Haruto",jp:"ぼくは おちゃ、おねがいします。",ro:"boku wa ocha, onegaishimasu",es:"Yo, té, por favor."},
+{q:"¿Quién bebe té?",ops:["Haruto","Nigi","El camarero"],ok:0},
+{n:"Llega la comida. Haruto le acerca los cubiertos a Nigi."},
+{p:"Haruto",jp:"ニギさんの おはし と スプーン です。",ro:"Nigi-san no ohashi to supuun desu",es:"Son los palillos y la cuchara de Nigi."},
+{p:"Nigi",jp:"ありがとうございます。いただきます。",ro:"arigatou gozaimasu. itadakimasu",es:"Gracias. ¡Que aproveche!"},
+{q:"«ニギさんの おはし» significa…",ops:["Nigi y los palillos","Los palillos de Nigi","Nigi también tiene palillos"],ok:1},
+{n:"Al terminar de comer."},
+{p:"Nigi",jp:"ごちそうさまでした。",ro:"gochisousama deshita",es:"Gracias por la comida."},
+{p:"Haruto",jp:"おかいけい、おねがいします。",ro:"okaikei, onegaishimasu",es:"La cuenta, por favor."},
+{p:"Camarero",jp:"ありがとうございました。",ro:"arigatou gozaimashita",es:"Muchas gracias (por haber venido)."},
+{q:"¿Qué pide Haruto al final?",ops:["El postre","El menú","La cuenta"],ok:2}]}};
+var LLAMADAS={
+l1:[
+{jp:"こんにちは！",ro:"konnichiwa!",es:"¡Hola!",di:"Salúdale: «Hola»",r:[["こんにちは","konnichiwa"]],x:[["こんばんは","konbanwa"],["またね","matane"]],k:["こんにちは","今日は"]},
+{jp:"げんき ですか。",ro:"genki desu ka",es:"¿Estás bien?",di:"Responde: «Sí, estoy bien»",r:[["はい","hai"],["げんき","genki"],["です","desu"]],x:[["いいえ","iie"],["じゃないです","janai desu"]],k:["元気です","げんきです"]},
+{jp:"あなたは にほんじん ですか。",ro:"anata wa nihonjin desu ka",es:"¿Tú eres japonés?",di:"Responde: «No, soy español»",r:[["いいえ","iie"],["スペインじん","supeinjin"],["です","desu"]],x:[["はい","hai"],["にほんじん","nihonjin"]],k:["スペイン人","スペインじん"]},
+{jp:"わかりましたか。",ro:"wakarimashita ka",es:"¿Has entendido?",di:"Responde: «Sí, he entendido»",r:[["はい","hai"],["わかりました","wakarimashita"]],x:[["わかりません","wakarimasen"],["いいえ","iie"]],k:["わかりました","分かりました"]},
+{jp:"ありがとうございます。",ro:"arigatou gozaimasu",es:"Gracias.",di:"Responde: «De nada»",r:[["どういたしまして","douitashimashite"]],x:[["すみません","sumimasen"],["おねがいします","onegaishimasu"]],k:["どういたしまして","どう致しまして"]},
+{jp:"またね！",ro:"matane!",es:"¡Hasta luego!",di:"Despídete: «Hasta luego»",r:[["またね","matane"]],x:[["ただいま","tadaima"],["おはようございます","ohayou gozaimasu"]],k:["またね","また"]}],
+l2:[
+{jp:"こんにちは。メニュー です。",ro:"konnichiwa. menyuu desu",es:"Buenas tardes. Aquí tiene el menú.",di:"Dale las gracias",r:[["ありがとうございます","arigatou gozaimasu"]],x:[["ごちそうさまでした","gochisousama deshita"],["いただきます","itadakimasu"]],k:["ありがとう"]},
+{jp:"のみものは？",ro:"nomimono wa?",es:"¿Y de beber?",di:"Pide: «Agua, por favor»",r:[["みず","mizu"],["おねがいします","onegaishimasu"]],x:[["おちゃ","ocha"],["ビール","biiru"]],k:["水","みず"]},
+{jp:"にく と さかな？",ro:"niku to sakana?",es:"¿Carne y pescado?",di:"Pide: «Carne y verdura, por favor»",r:[["にく","niku"],["と","to"],["やさい","yasai"],["おねがいします","onegaishimasu"]],x:[["さかな","sakana"],["の","no"]],k:["野菜","やさい"]},
+{jp:"あなたの おはし です。",ro:"anata no ohashi desu",es:"Aquí tiene sus palillos.",di:"Dale las gracias y di lo de antes de comer",r:[["ありがとうございます","arigatou gozaimasu"],["いただきます","itadakimasu"]],x:[["ごちそうさまでした","gochisousama deshita"],["すみません","sumimasen"]],k:["いただきます","頂きます"]},
+{jp:"デザートは？",ro:"dezaato wa?",es:"¿Postre?",di:"Responde: «No. La cuenta, por favor»",r:[["いいえ","iie"],["おかいけい","okaikei"],["おねがいします","onegaishimasu"]],x:[["はい","hai"],["メニュー","menyuu"]],k:["お会計","おかいけい"]},
+{jp:"ありがとうございました。",ro:"arigatou gozaimashita",es:"Muchas gracias.",di:"Di lo de después de comer",r:[["ごちそうさまでした","gochisousama deshita"]],x:[["いただきます","itadakimasu"],["おはようございます","ohayou gozaimasu"]],k:["ごちそうさま","ご馳走様","御馳走様"]}]};
+function finMini(n,bonus){var st=M.step,ix=M.idx;M=null;Q={cards:new Array(n).fill({type:"mc"}),i:n,ok:n,n:n,xp:n*10+(bonus||0),step:st,noperf:true,restart:function(){startStep(ix);}};finish();}
+function miniCab(t,i,n){return '<div class="qtop"><button type="button" class="salir" data-msalir>Salir</button><div class="bar"><i style="width:'+Math.round(i/n*100)+'%"></i></div><button type="button" class="rob" data-ro></button></div><h2 class="mt">'+esc(t)+'</h2>';}
+function startCuento(ref,idx){M={tipo:"cuento",c:CUENTOS[ref],i:0,step:RUTA[idx].id,idx:idx,mal:-1};go("quiz");pintaCuento(true);}
+function pintaCuento(hablar){
+  var c=M.c,h=miniCab("Cuento: "+c.t,M.i,c.l.length)+'<div class="cuento">',k,L;
+  for(k=0;k<=M.i&&k<c.l.length;k++){L=c.l[k];
+    if(L.n)h+='<p class="narr">'+esc(L.n)+'</p>';
+    else if(L.q){if(k===M.i){h+='<div class="card preguntac"><b>'+esc(L.q)+'</b><div class="lista">'+L.ops.map(function(o,j){return '<button type="button" class="op sm'+(M.mal===j?" mal":"")+'" data-mop="'+j+'">'+esc(o)+'</button>';}).join("")+'</div></div>';}
+      else h+='<p class="narr ok">'+esc(L.q)+' <b>'+esc(L.ops[L.ok])+'</b></p>';}
+    else h+='<div class="linc'+(L.p==="Nigi"?" yo":"")+'"><span class="quien">'+esc(L.p)+'</span><div class="glob"><b lang="ja">'+esc(L.jp)+'</b><span class="lec">'+esc(L.ro)+'</span><span class="tr">'+esc(L.es)+'</span></div>'+oirBtn(L.jp)+'</div>';}
+  L=c.l[M.i];
+  h+='</div>'+(L&&L.q?"":'<button type="button" class="btn" data-msig>'+(M.i>=c.l.length-1?"Terminar el cuento":"Continuar")+'</button>');
+  $("quiz").innerHTML=h;pintaRo();
+  var m=document.querySelector("main");m.scrollTop=m.scrollHeight;
+  if(hablar&&L&&L.jp)speak(L.jp,true);
+}
+function startLlamada(ref,idx){M={tipo:"llamada",t:LLAMADAS[ref],i:0,sel:[],step:RUTA[idx].id,idx:idx,tiles:null,nomic:false};go("quiz");pintaLlamada(true);}
+function pintaLlamada(hablar){
+  var tr=M.t[M.i];
+  if(!M.tiles)M.tiles=shuffle(tr.r.concat(tr.x).map(function(a){return {jp:a[0],ro:a[1]};}));
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=SR&&!M.nomic;
+  var h=miniCab("Llamada con Nigi",M.i,M.t.length)+'<div class="card llamada">'+nigi(M.ok?"fiesta":"feliz",150)+'<div class="glob"><b lang="ja">'+esc(tr.jp)+'</b><span class="lec">'+esc(tr.ro)+'</span><span class="tr">'+esc(tr.es)+'</span></div>'+oirBtn(tr.jp,"Escuchar otra vez")+'</div>'
+    +'<div class="preg"><span class="et">'+esc(tr.di)+'</span></div>'
+    +(mic?'<button type="button" class="btn g" data-mmic>'+(M.oyendo?"Te escucho… habla ahora":"Responder hablando")+'</button><p class="sub" style="text-align:center">o móntalo con las piezas:</p>':"")
+    +'<div class="linea" id="q-linea">'+M.sel.map(function(i){return tileHtml(M.tiles[i],i,"data-mc");}).join("")+'</div><div class="banco">'+M.tiles.map(function(t,i){return tileHtml(t,i,"data-mt",M.sel.indexOf(i)>=0);}).join("")+'</div>'
+    +'<button type="button" class="btn" data-mcomp'+(M.sel.length?"":" disabled")+'>Comprobar</button>';
+  $("quiz").innerHTML=h;pintaRo();M.ok=false;
+  if(hablar)speak(tr.jp,true);
+}
+function llamadaOk(){
+  toast("¡Muy bien!");M.i++;M.sel=[];M.tiles=null;M.ok=true;
+  if(M.i>=M.t.length){finMini(M.t.length,20);return;}
+  pintaLlamada(true);
+}
+function escuchar(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition,tr=M.t[M.i];if(!SR)return;
+  try{var rec=new SR();rec.lang="ja-JP";rec.interimResults=false;rec.maxAlternatives=3;M.oyendo=true;pintaLlamada(false);
+    rec.onresult=function(e){if(!M||M.tipo!=="llamada")return;M.oyendo=false;var txt="",i;for(i=0;i<e.results[0].length;i++)txt+=e.results[0][i].transcript+"|";
+      var limpio=txt.replace(/[\s、。？！?!]/g,"");
+      if(tr.k.some(function(k){return limpio.indexOf(k)>=0;}))llamadaOk();else{pintaLlamada(false);toast("He entendido «"+e.results[0][0].transcript+"». Prueba otra vez o usa las piezas");}};
+    rec.onerror=function(){if(!M)return;M.oyendo=false;M.nomic=true;pintaLlamada(false);toast("Aquí no puedo usar el micrófono. Responde con las piezas");};
+    rec.onend=function(){if(M&&M.oyendo){M.oyendo=false;pintaLlamada(false);}};
+    rec.start();
+  }catch(e){M.nomic=true;M.oyendo=false;pintaLlamada(false);toast("Aquí no puedo usar el micrófono. Responde con las piezas");}
+}
+function initLienzo(cv){
+  var ctx=cv.getContext("2d"),down=false;
+  ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--ink").trim()||"#172033";
+  function ancho(e){return e.pointerType==="pen"&&e.pressure?8+e.pressure*16:14;}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height];}
+  var ult=null;
+  cv.addEventListener("pointerdown",function(e){down=true;ult=pos(e);ctx.lineWidth=ancho(e);ctx.beginPath();ctx.moveTo(ult[0],ult[1]);ctx.lineTo(ult[0]+0.1,ult[1]);ctx.stroke();try{cv.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();});
+  cv.addEventListener("pointermove",function(e){if(!down)return;var p=pos(e);ctx.lineWidth=ancho(e);ctx.beginPath();ctx.moveTo(ult[0],ult[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();ult=p;e.preventDefault();});
+  ["pointerup","pointercancel","pointerleave"].forEach(function(n){cv.addEventListener(n,function(){down=false;});});
+}
+function ordenTrazo(deck){if(deck==="kanji")return KANJI_ORD;var o=[];ROWS.forEach(function(r){o=o.concat(Array.from(r[deck==="hiragana"?1:2]));});return o;}
+function abrirTrazo(deck,c){M={tipo:"trazo",deck:deck,c:c,guia:true};go("quiz");pintaTrazo();}
+function pintaTrazo(){
+  var d=M.deck,c=M.c,lee=d==="kanji"?KANJI[c].y.split("・")[0]:c,txt=d==="kanji"?KANJI[c].m+" · "+KANJI[c].y:KANA[d][c],ya=!!S[d][c];
+  $("quiz").innerHTML='<div class="qtop"><button type="button" class="salir" data-msalir>Volver a las letras</button><span class="sub" style="margin-left:auto">'+esc(d)+'</span></div>'
+    +'<div class="preg"><span class="et">Repasa la letra con el dedo o el lápiz</span><span class="p txt">'+esc(txt)+'</span>'+oirBtn(lee,"Escuchar")+'</div>'
+    +'<div class="lienzo gr"><span id="q-guia" lang="ja"'+(M.guia?"":" hidden")+'>'+esc(c)+'</span><canvas id="q-cv" width="640" height="640" aria-label="Zona para dibujar"></canvas></div>'
+    +'<div class="ops"><button type="button" class="btn sec" data-mborrar>Borrar</button><button type="button" class="btn sec" data-mguia>'+(M.guia?"Quitar la guía":"Mostrar la guía")+'</button></div>'
+    +'<div class="ops"><button type="button" class="btn sec" data-mmarcar'+(ya?" disabled":"")+'>'+(ya?"Ya la tienes marcada":"Marcar como aprendida")+'</button><button type="button" class="btn" data-mnext>Siguiente letra</button></div>'
+    +'<p class="sub" style="text-align:center">Primero con guía, luego sin ella. Cuando la marques, entrará en tus preguntas.</p>';
+  initLienzo($("q-cv"));
+}
+document.addEventListener("click",function(e){
+  if(!M)return;var t=e.target,b;
+  if(t.closest("[data-msalir]")){var era=M;M=null;try{window.speechSynthesis&&window.speechSynthesis.cancel();}catch(x){}go(era.tipo==="trazo"?(era.deck==="kanji"?"kanji":"kana"):"hoy");refresh();return;}
+  if(M.tipo==="cuento"){
+    if(t.closest("[data-msig]")){M.i++;M.mal=-1;if(M.i>=M.c.l.length){finMini(M.c.l.filter(function(x){return x.q;}).length,20);return;}pintaCuento(true);return;}
+    b=t.closest("[data-mop]");if(b){var L=M.c.l[M.i];if(+b.dataset.mop===L.ok){M.i++;M.mal=-1;if(M.i>=M.c.l.length){finMini(M.c.l.filter(function(x){return x.q;}).length,20);return;}pintaCuento(true);}else{M.mal=+b.dataset.mop;pintaCuento(false);toast("Casi. Vuelve a leerlo arriba");}}
+    return;
+  }
+  if(M.tipo==="llamada"){
+    b=t.closest("[data-mt]");if(b){M.sel.push(+b.dataset.mt);pintaLlamada(false);return;}
+    b=t.closest("[data-mc]");if(b){M.sel.splice(M.sel.indexOf(+b.dataset.mc),1);pintaLlamada(false);return;}
+    if(t.closest("[data-mmic]")){escuchar();return;}
+    if(t.closest("[data-mcomp]")){var tr=M.t[M.i],got=M.sel.map(function(i){return M.tiles[i].jp;}).join(""),bien=tr.r.map(function(a){return a[0];}).join("");
+      if(got===bien)llamadaOk();else{M.sel=[];pintaLlamada(false);toast("Casi. Era: "+tr.r.map(function(a){return a[0];}).join(" "));}}
+    return;
+  }
+  if(M.tipo==="trazo"){
+    if(t.closest("[data-mborrar]")){var cv=$("q-cv");cv.getContext("2d").clearRect(0,0,cv.width,cv.height);return;}
+    if(t.closest("[data-mguia]")){M.guia=!M.guia;$("q-guia").hidden=!M.guia;t.closest("[data-mguia]").textContent=M.guia?"Quitar la guía":"Mostrar la guía";return;}
+    if(t.closest("[data-mmarcar]")){if(!guard())return;if(!S[M.deck][M.c]){S[M.deck][M.c]={b:0,d:today()};saveDoc(M.deck);}pintaTrazo();toast("Marcada. Ya entra en tus preguntas");return;}
+    if(t.closest("[data-mnext]")){var o=ordenTrazo(M.deck),ix=o.indexOf(M.c);M.c=o[(ix+1)%o.length];M.guia=true;pintaTrazo();}
+  }
+});
+if(location.protocol==="file:"||/^(127\.0\.0\.1|localhost)$/.test(location.hostname)){window.__dbg=function(){return M;};window.__dbgQ=function(){return Q;};}
 function vocabRow(v,id,quitar){
   return "<div class=\"item\"><div class=\"txt\"><span class=\"jp\" lang=\"ja\">"+esc(v.jp)+"</span> "+esc(v.es)+"<small>"+esc(v.lec||"")+"</small></div>"+oirBtn(v.jp==="は"?"わ":v.jp)+(quitar?"<button type=\"button\" class=\"quitar\" data-delv=\""+esc(id)+"\">Quitar</button>":"")+"</div>";
 }
@@ -1223,59 +1481,153 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-paso
 $("ver-todo").addEventListener("click",function(){go("clase");var el=$("mi-vocab");if(el&&el.scrollIntoView)el.scrollIntoView({block:"start"});});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&Q&&Q.locked&&$("q-sig")){e.preventDefault();$("q-sig").click();}});
 /* ---------- Nigi (la mascota), gemas, tienda, protectores y resumen del año ---------- */
-function nigi(humor,px,salta){
-  var eq=(S.stats&&S.stats.eq)||"",ojos,boca,extra="";
-  if(humor==="triste"){ojos='<path d="M41 60q5 5 10 0M69 60q5 5 10 0" fill="none" stroke="#172033" stroke-width="3.5" stroke-linecap="round"/><path d="M80 66q3 6 0 9q-3-3 0-9z" fill="#5aa9e6"/>';boca='<path d="M52 76q8-7 16 0" fill="none" stroke="#172033" stroke-width="3.5" stroke-linecap="round"/>';}
-  else if(humor==="sueno"){ojos='<path d="M41 59h10M69 59h10" stroke="#172033" stroke-width="3.5" stroke-linecap="round"/>';boca='<circle cx="60" cy="73" r="4" fill="#172033"/>';extra='<text x="92" y="30" font-size="16" font-weight="700" fill="#5b6780">z</text><text x="102" y="18" font-size="11" font-weight="700" fill="#5b6780">z</text>';}
-  else if(humor==="fiesta"){ojos='<path d="M41 60q5-8 10 0M69 60q5-8 10 0" fill="none" stroke="#172033" stroke-width="3.5" stroke-linecap="round"/>';boca='<path d="M50 68q10 14 20 0z" fill="#172033"/>';extra='<circle cx="16" cy="22" r="4" fill="#e3a008"/><circle cx="104" cy="30" r="4" fill="#d4432c"/><circle cx="24" cy="46" r="3" fill="#19a7b8"/><circle cx="98" cy="54" r="3" fill="#1b8556"/>';}
+var ACC={
+cinta:{s:"cabeza",v:'<path d="M33 40q27-9 54 0l2 8q-29-9-58 0z" fill="#d4432c"/><path d="M88 42l12-5-2 9 6 6-13-2z" fill="#d4432c"/>'},
+sombrero:{s:"cabeza",v:'<path d="M60 0l34 30q-34 10-68 0z" fill="#d9a441"/><path d="M26 30q34 10 68 0" fill="none" stroke="#a87400" stroke-width="3"/>'},
+corona:{s:"cabeza",v:'<path d="M40 22l4-16 8 10 8-14 8 14 8-10 4 16z" fill="#e3a008" stroke="#a87400" stroke-width="2"/>'},
+kabuto:{s:"cabeza",v:'<path d="M34 22q-14-4-18-16 14 2 22 12zM86 22q14-4 18-16-14 2-22 12z" fill="#e3a008"/><path d="M30 40q30-34 60 0l4 8q-34-10-68 0z" fill="#2b3a55"/><path d="M60 4l9 20H51z" fill="#e3a008"/>'},
+capucha:{s:"cabeza",v:'<path d="M25 60q-4-48 35-50 39 2 35 50l-7-3q-28-12-56 0z" fill="#1f2a3a"/><path d="M92 40l14 4-10 6 4 10-12-6z" fill="#1f2a3a"/>'},
+gato:{s:"cabeza",v:'<path d="M34 34l4-22 16 12zM86 34l-4-22-16 12z" fill="#fff" stroke="#c9d1e0" stroke-width="3" stroke-linejoin="round"/><path d="M39 28l2-9 7 5zM81 28l-2-9-7 5z" fill="#f7a59a"/>'},
+flores:{s:"cabeza",v:'<g fill="#f6a5c0"><circle cx="38" cy="32" r="6"/><circle cx="50" cy="23" r="6"/><circle cx="64" cy="20" r="6"/><circle cx="78" cy="26" r="6"/></g><g fill="#fff3b0"><circle cx="38" cy="32" r="2"/><circle cx="50" cy="23" r="2"/><circle cx="64" cy="20" r="2"/><circle cx="78" cy="26" r="2"/></g>'},
+gorra:{s:"cabeza",v:'<path d="M34 38q26-32 52 0z" fill="#2b4a9b"/><path d="M80 36q16 0 22 8-14 2-24-2z" fill="#1f3777"/>'},
+cuernos:{s:"cabeza",v:'<path d="M41 32q-8-14 0-24 5 10 10 18zM79 32q8-14 0-24-5 10-10 18z" fill="#d4432c" stroke="#a12f1d" stroke-width="2" stroke-linejoin="round"/>'},
+chef:{s:"cabeza",v:'<path d="M38 36q-13-4-7-16 6-8 14-2 6-10 15-10t15 10q8-6 14 2 6 12-7 16z" fill="#fff" stroke="#c9d1e0" stroke-width="3" stroke-linejoin="round"/>'},
+gafas:{s:"cara",v:'<circle cx="46" cy="58" r="10" fill="none" stroke="#172033" stroke-width="3"/><circle cx="74" cy="58" r="10" fill="none" stroke="#172033" stroke-width="3"/><path d="M56 58h8" stroke="#172033" stroke-width="3"/>'},
+gafasol:{s:"cara",v:'<rect x="34" y="50" width="22" height="15" rx="6" fill="#172033"/><rect x="64" y="50" width="22" height="15" rx="6" fill="#172033"/><path d="M56 56h8" stroke="#172033" stroke-width="3"/>'},
+antifaz:{s:"cara",v:'<path d="M30 64q30 10 60 0l-3 15q-27 6-54 0z" fill="#1f2a3a"/>'},
+zorro:{s:"cara",v:'<g transform="translate(16 16) rotate(-18)"><path d="M0 8l6-10 8 6 8-6 6 10q-2 16-14 20Q2 24 0 8z" fill="#fff" stroke="#c9d1e0" stroke-width="2" stroke-linejoin="round"/><path d="M6 12l5 2M22 12l-5 2" stroke="#d4432c" stroke-width="2.5" stroke-linecap="round"/><circle cx="14" cy="20" r="1.8" fill="#172033"/></g>'},
+bigote:{s:"cara",v:'<path d="M46 71q8-7 14 0 6-7 14 0-8 6-14 2-6 4-14-2z" fill="#172033"/>'},
+bufanda:{s:"cuello",v:'<path d="M30 80q30 10 60 0l2 10q-32 10-64 0z" fill="#d4432c"/><path d="M78 88l6 18-10-2z" fill="#b8361f"/>'},
+bufazul:{s:"cuello",v:'<path d="M30 80q30 10 60 0l2 10q-32 10-64 0z" fill="#2b4a9b"/><path d="M36 88l-12 26 13-4 7-17z" fill="#223b85"/>'},
+pajarita:{s:"cuello",v:'<path d="M60 86l-15-8v16zM60 86l15-8v16z" fill="#d4432c"/><circle cx="60" cy="86" r="4" fill="#a12f1d"/>'},
+collar:{s:"cuello",v:'<g fill="#e3a008"><circle cx="40" cy="84" r="4"/><circle cx="50" cy="88" r="4"/><circle cx="60" cy="89.5" r="4"/><circle cx="70" cy="88" r="4"/><circle cx="80" cy="84" r="4"/></g>'},
+capa:{s:"cuello",b:1,v:'<path d="M30 66q-24 30-12 48h84q12-18-12-48z" fill="#b8361f"/>'},
+katana:{s:"mano",v:'<path d="M97 98L112 40" stroke="#c9d1e0" stroke-width="5" stroke-linecap="round"/><path d="M92 88l13 4" stroke="#e3a008" stroke-width="5" stroke-linecap="round"/><path d="M95 104l2-9" stroke="#172033" stroke-width="6" stroke-linecap="round"/>'},
+abanico:{s:"mano",v:'<path d="M100 98L84 72q16-12 32 0z" fill="#fff" stroke="#d4432c" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="80" r="5" fill="#d4432c"/>'},
+palillos:{s:"mano",v:'<path d="M97 102l8-46M104 102l10-44" stroke="#a87400" stroke-width="3.5" stroke-linecap="round"/>'},
+shuriken:{s:"mano",v:'<path d="M102 68l5 11 11 5-11 5-5 11-5-11-11-5 11-5z" fill="#8b95a8" stroke="#5b6780" stroke-width="2" stroke-linejoin="round"/><circle cx="102" cy="84" r="3" fill="#fff"/>'},
+te:{s:"mano",v:'<path d="M92 84h20v7q0 10-10 10t-10-10z" fill="#1b8556"/><path d="M97 80q2-5 0-9M105 80q2-5 0-9" stroke="#97a2ba" stroke-width="2.5" fill="none" stroke-linecap="round"/>'},
+farol:{s:"mano",v:'<path d="M104 70V58" stroke="#172033" stroke-width="2.5"/><ellipse cx="104" cy="84" rx="10" ry="14" fill="#d4432c"/><path d="M96 72h16M96 96h16" stroke="#172033" stroke-width="3" stroke-linecap="round"/>'},
+pincel:{s:"mano",v:'<path d="M99 102l10-40" stroke="#a87400" stroke-width="5" stroke-linecap="round"/><path d="M109 64l4-13-8 9z" fill="#172033"/>'}
+};
+var SLOTS=[["cabeza","Cabeza"],["cara","Cara"],["cuello","Cuello"],["mano","En la mano"]];
+function eqObj(){var e=S.stats&&S.stats.eq;return (e&&typeof e==="object")?e:{};}
+function nigi(humor,px,salta,eqOver){
+  var eq=eqOver||eqObj(),ojos,boca,extra="";
+  if(humor==="triste"){ojos='<path d="M41 60q5 5 10 0M69 60q5 5 10 0" fill="none" stroke="#172033" stroke-width="3.5" stroke-linecap="round"/>';boca='<path d="M52 76q8-7 16 0" fill="none" stroke="#172033" stroke-width="3.5" stroke-linecap="round"/><path class="ng-lag" d="M80 64q3 6 0 9q-3-3 0-9z" fill="#5aa9e6"/>';}
+  else if(humor==="sueno"){ojos='<path d="M41 59h10M69 59h10" stroke="#172033" stroke-width="3.5" stroke-linecap="round"/>';boca='<circle cx="60" cy="73" r="4" fill="#172033"/>';extra='<g class="ng-z" fill="#5b6780" font-weight="700"><text x="92" y="30" font-size="16">z</text><text x="102" y="18" font-size="11">z</text></g>';}
+  else if(humor==="fiesta"){ojos='<path d="M41 60q5-8 10 0M69 60q5-8 10 0" fill="none" stroke="#172033" stroke-width="3.5" stroke-linecap="round"/>';boca='<path d="M50 68q10 14 20 0z" fill="#172033"/>';extra='<g class="ng-conf"><circle cx="12" cy="24" r="4" fill="#e3a008"/><circle cx="110" cy="30" r="4" fill="#d4432c"/><circle cx="20" cy="50" r="3" fill="#19a7b8"/><circle cx="106" cy="56" r="3" fill="#1b8556"/><rect x="4" y="70" width="6" height="6" fill="#f6a5c0"/><rect x="112" y="8" width="6" height="6" fill="#86a2f2"/></g>';}
   else{ojos='<circle cx="46" cy="58" r="5" fill="#172033"/><circle cx="74" cy="58" r="5" fill="#172033"/><circle cx="47.5" cy="56.5" r="1.6" fill="#fff"/><circle cx="75.5" cy="56.5" r="1.6" fill="#fff"/>';boca='<path d="M52 68q8 8 16 0" fill="none" stroke="#172033" stroke-width="3.5" stroke-linecap="round"/>';}
-  var acc="";
-  if(eq==="cinta")acc='<path d="M33 40q27-9 54 0l2 8q-29-9-58 0z" fill="#d4432c"/><path d="M88 42l12-5-2 9 6 6-13-2z" fill="#d4432c"/>';
-  if(eq==="gafas")acc='<circle cx="46" cy="58" r="10" fill="none" stroke="#172033" stroke-width="3"/><circle cx="74" cy="58" r="10" fill="none" stroke="#172033" stroke-width="3"/><path d="M56 58h8" stroke="#172033" stroke-width="3"/>';
-  if(eq==="sombrero")acc='<path d="M60 0l34 30q-34 10-68 0z" fill="#d9a441"/><path d="M26 30q34 10 68 0" fill="none" stroke="#a87400" stroke-width="3"/>';
-  if(eq==="bufanda")acc='<path d="M30 80q30 10 60 0l2 10q-32 10-64 0z" fill="#d4432c"/><path d="M78 88l6 18-10-2z" fill="#b8361f"/>';
-  if(eq==="corona")acc='<path d="M40 22l4-16 8 10 8-14 8 14 8-10 4 16z" fill="#e3a008" stroke="#a87400" stroke-width="2"/>';
-  return '<svg class="nigi'+(salta?" salta":"")+'" viewBox="0 0 120 120" width="'+px+'" height="'+px+'" aria-hidden="true">'+extra+'<path d="M60 12c12 0 20 10 36 48 12 28 8 46-36 46s-48-18-36-46c16-38 24-48 36-48z" fill="#fff" stroke="#c9d1e0" stroke-width="3"/><path d="M36 80h48v24q-24 5-48 0z" fill="#1f2a3a"/><circle cx="37" cy="69" r="5" fill="#f7a59a" opacity=".75"/><circle cx="83" cy="69" r="5" fill="#f7a59a" opacity=".75"/>'+ojos+boca+acc+'</svg>';
+  var det="",del="";
+  ["cuello","cabeza","cara","mano"].forEach(function(sl){var a=ACC[eq[sl]];if(a){if(a.b)det+=a.v;else del+=a.v;}});
+  return '<svg class="nigi '+humor+(salta?" salta":"")+'" viewBox="-6 -8 132 128" width="'+px+'" height="'+px+'" aria-hidden="true">'+extra+'<g class="ng-c">'+det+'<path d="M60 12c12 0 20 10 36 48 12 28 8 46-36 46s-48-18-36-46c16-38 24-48 36-48z" fill="#fff" stroke="#c9d1e0" stroke-width="3"/><path d="M36 80h48v24q-24 5-48 0z" fill="#1f2a3a"/><circle cx="37" cy="69" r="5" fill="#f7a59a" opacity=".75"/><circle cx="83" cy="69" r="5" fill="#f7a59a" opacity=".75"/><g class="ng-o">'+ojos+'</g>'+boca+del+'</g></svg>';
 }
 var TIENDA=[
-{id:"freeze",t:"Protector de racha",d:"Si un día no practicas, tu racha no se rompe. Puedes guardar 2.",p:100},
-{id:"cinta",t:"Cinta de estudio",d:"Una cinta roja de las de hincar los codos.",p:60},
-{id:"gafas",t:"Gafas redondas",d:"Para que Nigi lea mejor el hiragana.",p:90},
-{id:"bufanda",t:"Bufanda roja",d:"Abrigada para el turno de noche.",p:120},
+{id:"freeze",cat:"pot",t:"Protector de racha",d:"Si un día no practicas, tu racha no se rompe. Puedes guardar 2.",p:100},
+{id:"x2",cat:"pot",t:"Doble de puntos, 15 minutos",d:"Todas las sesiones que termines en ese rato puntúan el doble.",p:120},
+{id:"g2",cat:"pot",t:"Doble de gemas",d:"La próxima sesión que termines te da el doble de gemas.",p:80},
+{id:"cinta",t:"Cinta de estudio",d:"De las de hincar los codos.",p:60},
+{id:"gorra",t:"Gorra azul",d:"Para ir a clase con estilo.",p:80},
+{id:"gato",t:"Orejas de gato",d:"Nya.",p:120},
+{id:"flores",t:"Corona de flores de cerezo",d:"Primavera todo el año.",p:140},
 {id:"sombrero",t:"Sombrero de paja",d:"El sombrero cónico de toda la vida.",p:150},
-{id:"corona",t:"Corona dorada",d:"No se compra: se gana con 30 días de racha.",p:0,premio:true}];
+{id:"chef",t:"Gorro de cocinero",d:"Para la clase de comida.",p:160},
+{id:"cuernos",t:"Cuernos de oni",d:"Un demonio de cuento japonés.",p:200},
+{id:"capucha",t:"Capucha de ninja",d:"Sigiloso como una sombra.",p:250},
+{id:"kabuto",t:"Casco de samurái",d:"Con sus cuernos dorados.",p:300},
+{id:"corona",t:"Corona dorada",d:"No se compra: se gana con 30 días de racha.",p:0,premio:true},
+{id:"bigote",t:"Bigote",d:"Muy serio.",p:70},
+{id:"gafas",t:"Gafas redondas",d:"Para leer mejor el hiragana.",p:90},
+{id:"gafasol",t:"Gafas de sol",d:"Para los días de mucha racha.",p:110},
+{id:"antifaz",t:"Máscara de ninja",d:"Solo se le ven los ojos.",p:130},
+{id:"zorro",t:"Máscara de zorro",d:"La de las fiestas de verano.",p:220},
+{id:"pajarita",t:"Pajarita",d:"Para los exámenes.",p:90},
+{id:"collar",t:"Collar de cuentas",d:"Doradas, como un monje.",p:100},
+{id:"bufanda",t:"Bufanda roja",d:"Abrigada para el turno de noche.",p:120},
+{id:"bufazul",t:"Bufanda larga azul",d:"De las que ondean al correr.",p:160},
+{id:"capa",t:"Capa roja",d:"Nigi, al rescate.",p:240},
+{id:"palillos",t:"Palillos",d:"おはし, los de la clase 2.",p:70},
+{id:"te",t:"Taza de té",d:"おちゃ recién hecho.",p:80},
+{id:"pincel",t:"Pincel de caligrafía",d:"Para trazar bien los kana.",p:90},
+{id:"abanico",t:"Abanico",d:"Con su sol rojo.",p:110},
+{id:"farol",t:"Farol de papel",d:"Para estudiar de noche.",p:130},
+{id:"shuriken",t:"Estrella ninja",d:"Solo de adorno.",p:150},
+{id:"katana",t:"Katana",d:"Bien envainada, casi siempre.",p:260}];
+function itemT(id){return TIENDA.filter(function(x){return x.id===id;})[0];}
 function rachaViva(){var st=S.stats,t=today();if(!st.last)return false;var hueco=t-st.last-1;return hueco<=0||hueco<=(st.fz||0);}
 function anio(){var y=String(new Date().getFullYear()),st=S.stats;if(!st.yr||typeof st.yr!=="object")st.yr={};if(!st.yr[y])st.yr[y]={xp:0,ses:0,n:0,ok:0,dias:0,gem:0,best:0,perf:0,lec:0};return st.yr[y];}
 function comprar(id){
   if(!guard())return;
-  var it=TIENDA.filter(function(x){return x.id===id;})[0],st=S.stats;if(!it)return;
-  if(!st.own||typeof st.own!=="object")st.own={};
-  if(id!=="freeze"&&st.own[id]){st.eq=st.eq===id?"":id;saveDoc("stats");refresh();return;}
-  if(it.premio)return;
+  var it=itemT(id),st=S.stats;if(!it||it.premio)return;
+  if(!st.own||typeof st.own!=="object")st.own={};if(!st.eq||typeof st.eq!=="object")st.eq={};
+  if(ACC[id]&&st.own[id]){vestir(id);return;}
   if(id==="freeze"&&(st.fz||0)>=2){toast("Ya tienes 2 protectores, el máximo");return;}
+  if(id==="g2"&&(st.g2||0)>=5){toast("Ya tienes 5 guardados, el máximo");return;}
   if((st.gems||0)<it.p){toast("Te faltan "+(it.p-(st.gems||0))+" gemas");return;}
-  st.gems-=it.p;
-  if(id==="freeze")st.fz=(st.fz||0)+1;else{st.own[id]=1;st.eq=id;}
-  saveDoc("stats");refresh();toast(id==="freeze"?"Protector guardado. Tienes "+st.fz:"¡Nigi estrena "+it.t.toLowerCase()+"!");
+  st.gems-=it.p;var msg;
+  if(id==="freeze"){st.fz=(st.fz||0)+1;msg="Protector guardado. Tienes "+st.fz;}
+  else if(id==="x2"){st.x2=Math.max(Date.now(),st.x2||0)+15*60000;msg="¡Doble de puntos activado! Aprovecha los 15 minutos";}
+  else if(id==="g2"){st.g2=(st.g2||0)+1;msg="Doble de gemas guardado para tu próxima sesión";}
+  else{st.own[id]=1;st.eq[ACC[id].s]=id;msg="¡Nigi estrena "+it.t.toLowerCase()+"!";}
+  saveDoc("stats");refresh();toast(msg);
 }
+function vestir(id){
+  if(!guard())return;var st=S.stats,a=ACC[id];if(!a||!(st.own||{})[id])return;
+  if(!st.eq||typeof st.eq!=="object")st.eq={};
+  if(st.eq[a.s]===id)delete st.eq[a.s];else st.eq[a.s]=id;
+  saveDoc("stats");refresh();
+}
+function desnudar(){if(!guard())return;S.stats.eq={};saveDoc("stats");refresh();}
 function renderTienda(){
-  var st=S.stats,own=st.own||{},h="";
-  TIENDA.forEach(function(it){
-    var btn;
-    if(it.id==="freeze")btn="<button type=\"button\" class=\"mini\" data-compra=\"freeze\""+((st.fz||0)>=2?" disabled":"")+">"+((st.fz||0)>=2?"Máximo":"Comprar")+"</button>";
-    else if(own[it.id])btn="<button type=\"button\" class=\"mini sec\" data-compra=\""+it.id+"\">"+(st.eq===it.id?"Quitar":"Poner")+"</button>";
-    else if(it.premio)btn="<span class=\"sub\">30 días</span>";
-    else btn="<button type=\"button\" class=\"mini\" data-compra=\""+it.id+"\">Comprar</button>";
-    h+="<div class=\"item\"><div class=\"txt\"><b>"+esc(it.t)+(it.id==="freeze"?" · tienes "+(st.fz||0):"")+"</b><small>"+esc(it.d)+"</small></div>"+(it.p&&!(own[it.id])?"<span class=\"precio num\">"+it.p+"</span>":"")+btn+"</div>";
+  var st=S.stats,own=st.own||{},eq=eqObj(),h="",inv="",quedan;
+  h+='<p class="sep">Potenciadores</p>';
+  TIENDA.filter(function(it){return it.cat==="pot";}).forEach(function(it){
+    var extra="",dis=false;
+    if(it.id==="freeze"){extra=" · tienes "+(st.fz||0);dis=(st.fz||0)>=2;}
+    if(it.id==="x2"&&(st.x2||0)>Date.now())extra=" · activo "+Math.ceil((st.x2-Date.now())/60000)+" min";
+    if(it.id==="g2"){extra=" · tienes "+(st.g2||0);dis=(st.g2||0)>=5;}
+    h+='<div class="item"><div class="txt"><b>'+esc(it.t+extra)+'</b><small>'+esc(it.d)+'</small></div><span class="precio num">'+it.p+'</span><button type="button" class="mini" data-compra="'+it.id+'"'+(dis?" disabled":"")+'>'+(dis?"Máximo":"Comprar")+'</button></div>';
   });
-  $("tienda").innerHTML=h;$("nigi-prev").innerHTML=nigi("feliz",130);$("gemas2").textContent=st.gems||0;
+  SLOTS.forEach(function(sl){
+    var lista=TIENDA.filter(function(it){return ACC[it.id]&&ACC[it.id].s===sl[0];});
+    quedan=lista.filter(function(it){return !own[it.id];});
+    if(quedan.length){h+='<p class="sep">'+sl[1]+'</p>';quedan.forEach(function(it){
+      var o={};o[sl[0]]=it.id;
+      h+='<div class="item">'+nigi("feliz",52,false,o)+'<div class="txt"><b>'+esc(it.t)+'</b><small>'+esc(it.d)+'</small></div>'+(it.premio?'<span class="sub">30 días de racha</span>':'<span class="precio num">'+it.p+'</span><button type="button" class="mini" data-compra="'+it.id+'">Comprar</button>')+'</div>';});}
+    var mias=lista.filter(function(it){return own[it.id];});
+    if(mias.length){inv+='<p class="sep">'+sl[1]+'</p>';mias.forEach(function(it){
+      var o={},puesto=eq[sl[0]]===it.id;o[sl[0]]=it.id;
+      inv+='<div class="item">'+nigi("feliz",52,false,o)+'<div class="txt"><b>'+esc(it.t)+'</b><small>'+(puesto?"Puesto":"Guardado")+'</small></div><button type="button" class="mini'+(puesto?" sec":"")+'" data-vestir="'+it.id+'">'+(puesto?"Quitar":"Poner")+'</button></div>';});}
+  });
+  $("tienda").innerHTML=h;
+  $("inventario").innerHTML=inv||'<p class="sub">Todavía no tienes nada. Compra algo en la tienda de abajo y aparecerá aquí para ponérselo o quitárselo a Nigi.</p>';
+  $("nigi-prev").innerHTML=nigi("feliz",150);$("gemas2").textContent=st.gems||0;
   var t=today(),hoy=st.last===t,viva=rachaViva(),n=viva?(st.streak||0):0,hora=new Date().getHours(),msg,humor="feliz";
   if(!st.xp){msg="¡Hola! Soy Nigi. Empieza por la primera lección de la ruta y gana tus primeras gemas.";}
   else if(hoy){msg="¡Hecho por hoy! Llevas "+n+(n===1?" día":" días")+" de racha. Cada sesión te da gemas.";humor="fiesta";}
   else if(viva&&st.last<t-1){msg="Ayer no practicaste, pero tienes un protector guardado. Practica hoy y tu racha de "+n+" sigue viva.";humor="sueno";}
   else if(viva){msg=hora>=20?"¡Que se acaba el día! Una ronda rápida y salvas la racha de "+n+".":"Hoy aún no has practicado. ¡A por el día "+(n+1)+"!";humor=hora>=20?"triste":"feliz";}
   else{msg="Se rompió la racha. No pasa nada: hoy empezamos otra.";humor="triste";}
-  $("saludo").innerHTML=nigi(humor,76)+"<div class=\"bocadillo\">"+esc(msg)+"</div>";
+  if((st.x2||0)>Date.now())msg+=" Doble de puntos activo.";
+  $("saludo").innerHTML=nigi(humor,84)+'<div class="bocadillo">'+esc(msg)+'</div>';
+  renderCal();
+}
+/* ---------- Calendario de racha ---------- */
+var calMes=0;
+var FUEGO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2.4 1.2-3.8 2.4-5 0 2.2.8 3.4 2 3.6C10.800 8.500 10 6 12 2z" fill="#f2711c"/><path d="M12 13c1.200 1.600 2.400 2.600 2.400 4.400a2.400 2.400 0 0 1-4.800 0c0-1.800 1.200-2.600 2.400-4.400z" fill="#ffd666"/></svg>';
+var ESCUDO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.500 9-8 11-4.500-2-8-6-8-11V5z" fill="#5aa9e6"/><path d="M12 6v12M7.500 9l9 6M16.500 9l-9 6" stroke="#fff" stroke-width="1.600" stroke-linecap="round"/></svg>';
+function estadoDia(n){var st=S.stats,c=st.cal||{};if(c[n])return c[n];if(st.last&&st.streak&&n<=st.last&&n>st.last-st.streak)return 1;return 0;}
+function renderCal(){
+  var st=S.stats,hoy=today(),base=new Date();base.setDate(1);base.setMonth(base.getMonth()+calMes);
+  var y=base.getFullYear(),m=base.getMonth(),dias=new Date(y,m+1,0).getDate(),ini=(new Date(y,m,1).getDay()+6)%7,n=rachaViva()?(st.streak||0):0,h="",i;
+  var nombre=base.toLocaleDateString("es-ES",{month:"long",year:"numeric"}),fu=0,pr=0;
+  for(i=0;i<ini;i++)h+="<span></span>";
+  for(i=1;i<=dias;i++){var d=new Date(y,m,i),num=Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/864e5),e=estadoDia(num);if(e===1)fu++;if(e===2)pr++;
+    h+='<span class="cd'+(e===1?" f":e===2?" p":"")+(num===hoy?" hoy":"")+'">'+(e===1?FUEGO:e===2?ESCUDO:"")+'<i>'+i+'</i></span>';}
+  $("cal").innerHTML='<div class="calcab"><div class="calfu'+(n?"":" off")+'">'+FUEGO+'</div><div><b class="calnum num">'+n+'</b><span class="calt">'+(n===1?"día de racha":"días de racha")+'</span></div></div>'
+    +'<div class="calnav"><button type="button" class="mini sec" data-cal="-1" aria-label="Mes anterior">‹</button><b>'+esc(nombre)+'</b><button type="button" class="mini sec" data-cal="1" aria-label="Mes siguiente"'+(calMes>=0?" disabled":"")+'>›</button></div>'
+    +'<div class="calg cals"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="calg">'+h+'</div>'
+    +'<p class="sub">Este mes: '+fu+(fu===1?" día":" días")+' con fuego'+(pr?" y "+pr+" salvados con protector":"")+'. Récord: '+Math.max(st.best||0,st.streak||0)+'. Protectores guardados: '+(st.fz||0)+'.</p>';
 }
 function verResumen(){
   var y=anio(),a=new Date().getFullYear(),st=S.stats,pct=y.n?Math.round(y.ok/y.n*100):0;
@@ -1288,13 +1640,17 @@ function verResumen(){
 }
 document.addEventListener("click",function(e){
   var b=e.target.closest("[data-compra]");if(b){comprar(b.dataset.compra);return;}
+  b=e.target.closest("[data-vestir]");if(b){vestir(b.dataset.vestir);return;}
+  if(e.target.closest("[data-desnudar]")){desnudar();return;}
+  b=e.target.closest("[data-cal]");if(b){calMes=Math.min(0,calMes+(+b.dataset.cal));renderCal();return;}
   if(e.target.closest("[data-resumen]")){verResumen();return;}
   if(e.target.closest("[data-volver]")){go("tienda");refresh();}
 });
 function normStats(d){
-  var o=clone(d||{});["xp","streak","last","dayXp","day","dayN","dayOk","best","perf","gems","fz"].forEach(function(k){o[k]=+o[k]||0;});
-  ["path","own","hitos","yr"].forEach(function(k){if(!o[k]||typeof o[k]!=="object")o[k]={};});
-  if(typeof o.eq!=="string")o.eq="";
+  var o=clone(d||{});["xp","streak","last","dayXp","day","dayN","dayOk","best","perf","gems","fz","x2","g2","ses","gt","fzu"].forEach(function(k){o[k]=+o[k]||0;});
+  ["path","own","hitos","yr","exam","cal"].forEach(function(k){if(!o[k]||typeof o[k]!=="object")o[k]={};});
+  if(typeof o.eq==="string"){var e={};if(ACC[o.eq])e[ACC[o.eq].s]=o.eq;o.eq=e;}
+  if(!o.eq||typeof o.eq!=="object")o.eq={};
   return o;
 }
 /* ---------- Imágenes para compartir (historias de Instagram, 1080 x 1920) ---------- */
@@ -1334,19 +1690,39 @@ document.addEventListener("click",function(e){
 });
 document.addEventListener("click",function(e){var b=e.target.closest("[data-letras]");if(!b)return;if(b.dataset.letras==="kanji"){go("kanji");return;}script=b.dataset.letras;go("kana");renderKana();});
 /* ---------- Niveles y logros ---------- */
-var NIVELES=["Principiante","Aprendiz","Estudiante","Viajero","Residente","Senpai","Sensei"];
+var NIV=[["Principiante","芽"],["Aprendiz","葉"],["Estudiante","本"],["Viajero","旅"],["Residente","家"],["Senpai","先"],["Ninja","忍"],["Samurái","侍"],["Maestro del té","茶"],["Sensei","師"],["Sabio","賢"],["Dragón","竜"],["Monte Fuji","富"],["Shogun","将"],["Leyenda","伝"]];
 function nivel(xp){return Math.floor(Math.sqrt((xp||0)/100))+1;}
-function nombreNivel(n){return NIVELES[Math.min(n,NIVELES.length)-1];}
+function nombreNivel(n){return NIV[Math.min(n,NIV.length)-1][0];}
+function iconoNivel(n,px){var k=Math.min(n,NIV.length);return '<span class="nv" lang="ja" aria-hidden="true" style="--h:'+((k*47+200)%360)+(px?";--s:"+px+"px":"")+'">'+NIV[k-1][1]+'</span>';}
 function basicos(deck,idx){var n=0;ROWS.slice(0,10).forEach(function(r){Array.from(r[idx]).forEach(function(c){if(S[deck][c])n++;});});return n;}
 function logros(){
-  var st=S.stats,t=today(),dx=st.day===t?(st.dayXp||0):0,best=Math.max(st.best||0,st.last>=t-1?(st.streak||0):0);
-  return [["Primera sesión",(st.xp||0)>0],["Meta de hoy cumplida",dx>=50],["3 días seguidos",best>=3],["7 días seguidos",best>=7],["30 días seguidos",best>=30],
-    ["Primera fila de hiragana",basicos("hiragana",1)>=5],["Hiragana completo",basicos("hiragana",1)>=46],["Katakana completo",basicos("katakana",2)>=46],
-    ["10 kanji",count(S.kanji)>=10],["50 palabras",count(S.vocab)>=50],["100 palabras",count(S.vocab)>=100],["500 puntos",(st.xp||0)>=500],["2000 puntos",(st.xp||0)>=2000],["Sesión perfecta",(st.perf||0)>0]];
+  var st=S.stats,t=today(),dx=st.day===t?(st.dayXp||0):0,best=Math.max(st.best||0,st.last>=t-1?(st.streak||0):0),xp=st.xp||0,nv=nivel(xp);
+  var pal=count(S.vocab),kj=count(S.kanji),hi=basicos("hiragana",1),ka=basicos("katakana",2),hiT=count(S.hiragana),kaT=count(S.katakana);
+  var p=st.path||{},ex=st.exam||{},own=Object.keys(st.own||{}).length,lec=Object.keys(p).length,ses=st.ses||0,gt=st.gt||0,perf=st.perf||0;
+  function c1(){return RUTA.filter(function(x){return !x.req&&x.extra!=="examen";}).every(function(x){return p[x.id];});}
+  function c2(){return RUTA.filter(function(x){return x.req&&x.extra!=="examen";}).every(function(x){return p[x.id];});}
+  var L=[["Primera sesión",xp>0],["Meta de hoy cumplida",dx>=50],
+  ["10 sesiones",ses>=10],["50 sesiones",ses>=50],["200 sesiones",ses>=200],["500 sesiones",ses>=500],
+  ["Sesión perfecta",perf>0],["10 sesiones perfectas",perf>=10],["50 sesiones perfectas",perf>=50],
+  ["3 días seguidos",best>=3],["7 días seguidos",best>=7],["14 días seguidos",best>=14],["30 días seguidos",best>=30],["60 días seguidos",best>=60],["100 días seguidos",best>=100],["200 días seguidos",best>=200],["Un año seguido",best>=365],
+  ["Racha salvada con protector",(st.fzu||0)>0],
+  ["100 puntos",xp>=100],["500 puntos",xp>=500],["1000 puntos",xp>=1000],["2000 puntos",xp>=2000],["5000 puntos",xp>=5000],["10 000 puntos",xp>=10000],["25 000 puntos",xp>=25000],
+  ["Nivel 3 · Estudiante",nv>=3],["Nivel 5 · Residente",nv>=5],["Nivel 7 · Ninja",nv>=7],["Nivel 10 · Sensei",nv>=10],["Nivel 15 · Leyenda",nv>=15],
+  ["Primera fila de hiragana",hi>=5],["Medio hiragana",hi>=23],["Hiragana básico completo",hi>=46],["Hiragana con todas sus marcas",hiT>=71],
+  ["Primera fila de katakana",ka>=5],["Medio katakana",ka>=23],["Katakana básico completo",ka>=46],["Katakana con todas sus marcas",kaT>=71],
+  ["Primeros 4 kanji",kj>=4],["10 kanji",kj>=10],["25 kanji",kj>=25],["50 kanji",kj>=50],["Los 103 kanji del N5",kj>=103],
+  ["25 palabras",pal>=25],["50 palabras",pal>=50],["100 palabras",pal>=100],["200 palabras",pal>=200],["400 palabras",pal>=400],["800 palabras",pal>=800],
+  ["Primera lección",lec>=1],["5 lecciones",lec>=5],["10 lecciones",lec>=10],["Clase 1 completa",c1()],["Examen de la clase 1 aprobado",!!ex.ex1],["Clase 2 completa",c2()],["Examen de la clase 2 aprobado",!!ex.ex2],
+  ["Primer cuento leído",!!(p.cu1||p.cu2)],["Los dos cuentos leídos",!!(p.cu1&&p.cu2)],["Primera llamada con Nigi",!!(p.ll1||p.ll2)],["Las dos llamadas con Nigi",!!(p.ll1&&p.ll2)],
+  ["100 gemas ganadas",gt>=100],["500 gemas ganadas",gt>=500],["2000 gemas ganadas",gt>=2000],
+  ["Primera compra para Nigi",own>=1],["5 accesorios",own>=5],["15 accesorios",own>=15],["Colección completa",own>=Object.keys(ACC).length],
+  ["Preparado para el examen N5",hi>=46&&ka>=46&&kj>=100&&pal>=800&&!!ex.ex1&&!!ex.ex2]];
+  return L;
 }
 function renderJuego(){
   var xp=S.stats.xp||0,n=nivel(xp),a=100*(n-1)*(n-1),b=100*n*n;
-  $("nivel-t").textContent="Nivel "+n+" · "+nombreNivel(n);
+  $("nivel-t").innerHTML=iconoNivel(n,40)+"<span>Nivel "+n+" · "+esc(nombreNivel(n))+"</span>";
+  $("niveles").innerHTML=NIV.map(function(v,k){return '<div class="item">'+iconoNivel(k+1,36)+'<div class="txt"><b>Nivel '+(k+1)+" · "+esc(v[0])+(k+1===Math.min(n,NIV.length)?" · estás aquí":"")+"</b><small>desde "+(100*k*k)+' puntos</small></div></div>';}).join("");
   $("nivel-bar").style.width=Math.min(100,(xp-a)/(b-a)*100)+"%";
   $("nivel-sub").textContent="Te faltan "+(b-xp)+" puntos para el nivel "+(n+1)+". Récord de racha: "+Math.max(S.stats.best||0,S.stats.streak||0)+(Math.max(S.stats.best||0,S.stats.streak||0)===1?" día.":" días.");
   var L=logros(),h="",on=0;L.forEach(function(l){if(l[1]){on++;h+="<button type=\"button\" class=\"logro on\" data-logro=\""+esc(l[0])+"\">"+esc(l[0])+"</button>";}else h+="<span class=\"logro\">"+esc(l[0])+"</span>";});
@@ -1495,6 +1871,8 @@ function startTrain(kind){
   }
   if(kind==="oir"){for(i=0;i<10;i++)cards.push(cardListen());}
   if(kind==="pron")cards=pronCards();
+  if(kind==="tarjetas")cards=flashCards(true);
+  if(kind==="tarjetas2")cards=flashCards(false);
   if(kind==="part")cards=partCards();
   if(!cards.length)return;
   Q={cards:cards,i:0,ok:0,n:cards.length,xp:0,restart:function(){startTrain(kind);}};
@@ -1510,14 +1888,8 @@ function checkType(){
 }
 $("quiz").addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="q-in"){e.preventDefault();checkType();}});
 function traceCard(c,h){
-  h+="<div class=\"preg\"><span class=\"et\">Dibuja con el dedo esta letra en "+c.deck+"</span><span class=\"p txt\">"+esc(c.p)+"</span></div><div class=\"lienzo\"><span id=\"q-guia\" lang=\"ja\" hidden>"+esc(c.key)+"</span><canvas id=\"q-cv\" width=\"560\" height=\"560\" aria-label=\"Zona para dibujar\"></canvas></div><div class=\"ops\" id=\"q-tr\"><button type=\"button\" class=\"btn sec\" id=\"q-borrar\">Borrar</button><button type=\"button\" class=\"btn\" id=\"q-verletra\">Ver la letra</button></div><div class=\"fb\" id=\"q-fb\" hidden></div>";
-  $("quiz").innerHTML=h;
-  var cv=$("q-cv"),ctx=cv.getContext("2d"),down=false;
-  ctx.lineWidth=14;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--ink").trim()||"#172033";
-  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height];}
-  cv.addEventListener("pointerdown",function(e){down=true;var p=pos(e);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]+0.1,p[1]);ctx.stroke();try{cv.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();});
-  cv.addEventListener("pointermove",function(e){if(!down)return;var p=pos(e);ctx.lineTo(p[0],p[1]);ctx.stroke();e.preventDefault();});
-  ["pointerup","pointercancel","pointerleave"].forEach(function(n){cv.addEventListener(n,function(){down=false;});});
+  h+='<div class="preg"><span class="et">Dibuja con el dedo o el lápiz esta letra en '+c.deck+'</span><span class="p txt">'+esc(c.p)+'</span></div><div class="lienzo"><span id="q-guia" lang="ja" hidden>'+esc(c.key)+'</span><canvas id="q-cv" width="560" height="560" aria-label="Zona para dibujar"></canvas></div><div class="ops" id="q-tr"><button type="button" class="btn sec" id="q-borrar">Borrar</button><button type="button" class="btn" id="q-verletra">Ver la letra</button></div><div class="fb" id="q-fb" hidden></div>';
+  $("quiz").innerHTML=h;initLienzo($("q-cv"));
 }
 function tileHtml(t,i,attr,used){return "<button type=\"button\" class=\"tile"+(used?" used":"")+"\" "+attr+"=\""+i+"\" lang=\"ja\""+(used?" disabled":"")+">"+esc(t.jp)+(t.ro?"<small lang=\"es\">"+esc(t.ro)+"</small>":"")+"</button>";}
 function paintBuild(){
@@ -1538,6 +1910,7 @@ function setEstado(m){var e=$("estado");if(m){e.textContent=m;e.hidden=false;}el
 function startLocal(){
   mode="local";
   try{var raw=localStorage.getItem(LS);if(raw){var o=JSON.parse(raw);["hiragana","katakana","kanji","stats","vocab","notes","packs"].forEach(function(k){if(o&&o[k]&&typeof o[k]==="object")S[k]=o[k];});}}catch(e){}
+  S.stats=normStats(S.stats);
   applyPacks();
   setEstado("");refresh();
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}

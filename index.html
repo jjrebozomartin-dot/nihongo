@@ -43,7 +43,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .chip.racha b{color:var(--seal)}
 </style>
 <header class="top">
-  <h1>Nihongo <span>N5</span></h1>
+  <h1><i class="bandera" aria-hidden="true"></i>Nihongo <span>N5</span></h1>
   <div class="chip racha" title="Días seguidos practicando"><b class="num" id="racha">0</b> días</div>
   <div class="chip" title="Puntos totales"><b class="num" id="xp">0</b> pts</div>
   <div class="chip gema" title="Gemas"><b class="num" id="gemas">0</b></div>
@@ -201,6 +201,12 @@ main{flex:1;overflow-y:auto;padding:16px 16px 24px}
 .tile{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:7px 12px;font-family:var(--display);font-weight:700;font-size:18px;box-shadow:0 2px 0 var(--line);display:flex;flex-direction:column;align-items:center;line-height:1.25}
 .tile small{font-family:var(--body);font-weight:400;font-size:12px;color:var(--muted)}
 .tile.used{visibility:hidden}
+.top h1{display:flex;align-items:center;gap:8px;white-space:nowrap;min-width:0;font-size:19px;overflow:hidden}
+.bandera{flex:none;width:30px;height:20px;border-radius:4px;background:radial-gradient(circle at 50% 50%,#d4432c 0 6px,#fff 6.6px);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.top .chip{padding:5px 9px;gap:4px;font-size:12px;flex:none}
+.top .chip b{font-size:15px}
+@media (max-width:430px){.top{padding-left:10px;padding-right:10px;gap:5px}.top h1{font-size:17px;gap:6px}.bandera{width:26px;height:18px;background:radial-gradient(circle at 50% 50%,#d4432c 0 5px,#fff 5.6px)}.top .chip{padding:5px 8px}.top .chip{font-size:0}.top .chip b{font-size:15px}.top .chip.racha::before{content:"日";font-size:12px;color:#ffc9bf}.top .chip:not(.racha):not(.gema)::before{content:"★";font-size:12px;color:#ffd666}.top .chip.gema::before{font-size:12px}}
+
 .chip.gema::before{content:"◆";color:#19a7b8;font-size:13px}
 .saludo{flex-direction:row;align-items:center;gap:12px;padding:12px 14px}
 .saludo .bocadillo{flex:1;background:var(--soft);border-radius:14px;padding:10px 12px;font-size:15px;position:relative}
@@ -713,8 +719,9 @@ function dueCount(){var t=today(),n=0;["hiragana","katakana","kanji","vocab"].fo
 function renderTop(){
   var st=S.stats;
   $("racha").textContent=rachaViva()?(st.streak||0):0;
-  $("xp").textContent=st.xp||0;$("gemas").textContent=st.gems||0;
+  $("xp").textContent=corto(st.xp||0);$("gemas").textContent=corto(st.gems||0);
 }
+function corto(n){return n>=10000?Math.floor(n/1000)+"k":n>=1000?(Math.floor(n/100)/10).toString().replace(".",",")+"k":String(n);}
 function renderHoy(){
   var n=dueCount(),tot=count(S.hiragana)+count(S.katakana)+count(S.kanji)+count(S.vocab);
   $("pendientes").textContent=n;

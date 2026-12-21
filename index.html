@@ -35,7 +35,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 <body>
 
 <style>
-.top{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) 12px calc(16px + env(safe-area-inset-left,0px));background:var(--surface);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) 12px calc(16px + env(safe-area-inset-left,0px));background:var(--surface);border-bottom:1px solid var(--line)}
 .top h1{font-size:20px;font-weight:800;flex:1}
 .top h1 span{color:var(--seal)}
 .chip{display:flex;align-items:baseline;gap:5px;padding:5px 11px;border-radius:999px;background:var(--soft);font-size:13px;color:var(--muted)}
@@ -46,6 +46,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
   <h1>Nihongo <span>N5</span></h1>
   <div class="chip racha" title="Días seguidos practicando"><b class="num" id="racha">0</b> días</div>
   <div class="chip" title="Puntos totales"><b class="num" id="xp">0</b> pts</div>
+  <div class="chip gema" title="Gemas"><b class="num" id="gemas">0</b></div>
 </header>
 
 <style>
@@ -113,6 +114,7 @@ main{flex:1;overflow-y:auto;padding:16px 16px 24px}
 
   <section class="view" id="v-hoy">
     <div class="wrap">
+      <div class="card saludo" id="saludo"></div>
       <div class="card hero">
         <span class="big num" id="pendientes">0</span>
         <div><h2>para repasar hoy</h2><p class="sub" id="pendientes-sub">Marca lo que ya sabes y empieza a practicar.</p></div>
@@ -158,6 +160,12 @@ main{flex:1;overflow-y:auto;padding:16px 16px 24px}
         <h2>Logros <span class="num sub" id="logros-n"></span></h2>
         <div class="logros" id="logros"></div>
       </div>
+      <div class="card tienda">
+        <h2>Tienda de Nigi</h2>
+        <p class="sub">Ganas gemas al terminar sesiones, con las sesiones perfectas, la meta diaria, las lecciones nuevas y cada 7 días de racha.</p>
+        <div class="lista" id="tienda"></div>
+        <button class="btn sec" type="button" data-resumen>Ver mi resumen del año</button>
+      </div>
       <div class="card">
         <h2>Practicar solo una parte</h2>
         <div class="decks">
@@ -193,6 +201,27 @@ main{flex:1;overflow-y:auto;padding:16px 16px 24px}
 .tile{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:7px 12px;font-family:var(--display);font-weight:700;font-size:18px;box-shadow:0 2px 0 var(--line);display:flex;flex-direction:column;align-items:center;line-height:1.25}
 .tile small{font-family:var(--body);font-weight:400;font-size:12px;color:var(--muted)}
 .tile.used{visibility:hidden}
+.chip.gema::before{content:"◆";color:#19a7b8;font-size:13px}
+.saludo{flex-direction:row;align-items:center;gap:12px;padding:12px 14px}
+.saludo .bocadillo{flex:1;background:var(--soft);border-radius:14px;padding:10px 12px;font-size:15px;position:relative}
+.saludo .bocadillo::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:0;border-right-color:var(--soft)}
+.nigi{flex:none;display:block}
+@keyframes bote{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.nigi.salta{animation:bote .7s ease-in-out 2}
+.fbcab{display:flex;align-items:center;gap:10px}
+.tienda .item{align-items:center}
+.precio{font-family:var(--display);font-weight:800;white-space:nowrap}
+.precio::before{content:"◆ ";color:#19a7b8;font-size:12px}
+.mini{border:0;border-radius:12px;padding:9px 12px;background:var(--accent);color:var(--accent-ink);font-family:var(--display);font-weight:700;font-size:14px;white-space:nowrap}
+.mini.sec{background:var(--soft);color:var(--ink)}
+.mini:disabled{opacity:.45}
+.wrapy{align-items:center;text-align:center;background:linear-gradient(160deg,#223b85,#4d74dc 60%,#d4432c);color:#fff;border:0;padding:26px 16px;gap:14px}
+.wrapy h2{color:#fff;font-size:24px}.wrapy .sub{color:rgba(255,255,255,.88)}
+.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.wgrid div{background:rgba(255,255,255,.14);border-radius:14px;padding:12px 8px}
+.wgrid b{display:block;font-family:var(--display);font-weight:800;font-size:30px;line-height:1.1}
+.wgrid span{font-size:13px;opacity:.9}
+
 .sinro .preg .lec:not(.es),.sinro .op small,.sinro .tile small{display:none}
 .rob{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;font-size:12px;padding:5px 10px;white-space:nowrap}
 .rob[aria-pressed="false"]{border-color:var(--seal);color:var(--seal);font-weight:700}
@@ -682,9 +711,9 @@ function newId(p){return p+Date.now().toString(36)+Math.random().toString(36).sl
 function count(o){var n=0;for(var k in o)n++;return n;}
 function dueCount(){var t=today(),n=0;["hiragana","katakana","kanji","vocab"].forEach(function(d){var o=S[d];for(var k in o)if((o[k].d||0)<=t)n++;});return n;}
 function renderTop(){
-  var st=S.stats,t=today();
-  $("racha").textContent=(st.last>=t-1)?(st.streak||0):0;
-  $("xp").textContent=st.xp||0;
+  var st=S.stats;
+  $("racha").textContent=rachaViva()?(st.streak||0):0;
+  $("xp").textContent=st.xp||0;$("gemas").textContent=st.gems||0;
 }
 function renderHoy(){
   var n=dueCount(),tot=count(S.hiragana)+count(S.katakana)+count(S.kanji)+count(S.vocab);
@@ -699,7 +728,7 @@ function renderHoy(){
   });
   $("prog").innerHTML=h;
   document.querySelectorAll("[data-deck]").forEach(function(b){b.disabled=count(S[b.dataset.deck])===0;});
-  renderJuego();renderRuta();
+  renderJuego();renderRuta();renderTienda();
 }
 function cellHtml(c,sub,it,extra){
   return "<button type=\"button\" class=\"cell"+(it?" on":"")+"\" data-c=\""+esc(c)+"\" aria-pressed=\""+(it?"true":"false")+"\"><span class=\"ch\" lang=\"ja\">"+esc(c)+"</span><span class=\"ro\">"+esc(sub)+"</span>"+(extra||"")+(it?"<i style=\"width:"+((it.b||0)/5*100)+"%\"></i>":"")+"</button>";
@@ -857,24 +886,34 @@ function resolve(ok){
   if(!ok&&!c.again){var r=clone(c);r.again=true;r.due=false;Q.cards.push(r);}
   var ln=$("q-linea"),inp=$("q-in");if(ln)ln.classList.add(ok?"bien":"mal");if(inp)inp.classList.add(ok?"bien":"mal");
   var fb=$("q-fb");fb.hidden=false;fb.className="fb "+(ok?"bien":"mal");
-  fb.innerHTML="<b>"+(ok?(Q.combo>=3?"<span class=\"combo\">¡"+Q.combo+" seguidas!</span>":"Correcto"):"La respuesta era: <span"+(c.ojp?" lang=\"ja\"":"")+">"+esc(c.ans)+"</span>")+"</b>"+(c.extra?"<span class=\"sub\">"+esc(c.extra)+"</span>":"")+(c.say?oirBtn(c.say,"Escuchar cómo se pronuncia"):"")+"<button type=\"button\" class=\"btn\" id=\"q-sig\">Continuar</button>";
+  fb.innerHTML="<div class=\"fbcab\">"+nigi(ok?"feliz":"triste",44)+"<b>"+(ok?(Q.combo>=3?"<span class=\"combo\">¡"+Q.combo+" seguidas!</span>":"Correcto"):"La respuesta era: <span"+(c.ojp?" lang=\"ja\"":"")+">"+esc(c.ans)+"</span>")+"</b></div>"+(c.extra?"<span class=\"sub\">"+esc(c.extra)+"</span>":"")+(c.say?oirBtn(c.say,"Escuchar cómo se pronuncia"):"")+"<button type=\"button\" class=\"btn\" id=\"q-sig\">Continuar</button>";
   $("q-sig").focus();
 }
 function finish(){
   var tot=Q.cards.filter(function(c){return c.type!=="teach"&&c.type!=="lista"&&c.type!=="chuleta";}).length||1;
-  var st=S.stats,t=today(),n0=nivel(st.xp),perfect=Q.ok===tot,extra=[];
-  if(Q.step){if(!st.path||typeof st.path!=="object")st.path={};st.path[Q.step]=(st.path[Q.step]||0)+1;extra.push("Lección completada");}
-  if(perfect){Q.xp+=20;st.perf=(st.perf||0)+1;extra.push("Sesión perfecta: +20 puntos");}
+  var st=S.stats,t=today(),n0=nivel(st.xp),perfect=Q.ok===tot,extra=[],g=5,y=anio();
+  if(!st.hitos||typeof st.hitos!=="object")st.hitos={};if(!st.own||typeof st.own!=="object")st.own={};
+  if(Q.step){if(!st.path||typeof st.path!=="object")st.path={};if(!st.path[Q.step]){g+=20;extra.push("Lección nueva completada: +20 gemas");}else extra.push("Lección completada");st.path[Q.step]=(st.path[Q.step]||0)+1;y.lec=(y.lec||0)+1;}
+  if(perfect){Q.xp+=20;g+=10;st.perf=(st.perf||0)+1;y.perf=(y.perf||0)+1;extra.push("Sesión perfecta: +20 puntos y +10 gemas");}
   if(st.day!==t){st.day=t;st.dayXp=0;st.dayN=0;st.dayOk=0;}
   var antes=st.dayXp||0;
   st.dayXp=antes+Q.xp;st.xp=(st.xp||0)+Q.xp;st.dayN=(st.dayN||0)+tot;st.dayOk=(st.dayOk||0)+Q.ok;
-  if(st.last!==t){st.streak=(st.last===t-1)?(st.streak||0)+1:1;st.last=t;extra.push("Racha: "+st.streak+" "+(st.streak===1?"día":"días"));}
+  if(st.last!==t){
+    var hueco=st.last?t-st.last-1:0;
+    if(st.last&&hueco>0&&hueco<=(st.fz||0)){st.fz-=hueco;st.streak=(st.streak||0)+1;extra.push(hueco===1?"Un protector ha salvado tu racha":"Tus protectores han salvado tu racha");}
+    else st.streak=(st.last===t-1)?(st.streak||0)+1:1;
+    st.last=t;y.dias=(y.dias||0)+1;extra.push("Racha: "+st.streak+" "+(st.streak===1?"día":"días"));
+    if(st.streak%7===0&&!st.hitos[st.streak]){st.hitos[st.streak]=1;var pr=st.streak>=365?1000:st.streak>=100?300:st.streak>=30?100:30;g+=pr;extra.push("Premio por "+st.streak+" días de racha: +"+pr+" gemas");}
+    if(st.streak>=30&&!st.own.corona){st.own.corona=1;extra.push("¡30 días! Nigi gana la corona dorada");}
+  }
   if((st.streak||0)>(st.best||0))st.best=st.streak;
-  if(antes<50&&st.dayXp>=50)extra.push("Meta de hoy cumplida");
-  if(nivel(st.xp)>n0)extra.push("Subes al nivel "+nivel(st.xp)+" · "+nombreNivel(nivel(st.xp)));
+  if(antes<50&&st.dayXp>=50){g+=10;extra.push("Meta de hoy cumplida: +10 gemas");}
+  if(nivel(st.xp)>n0){g+=25;extra.push("Subes al nivel "+nivel(st.xp)+" · "+nombreNivel(nivel(st.xp))+": +25 gemas");}
+  st.gems=(st.gems||0)+g;
+  y.xp=(y.xp||0)+Q.xp;y.ses=(y.ses||0)+1;y.n=(y.n||0)+tot;y.ok=(y.ok||0)+Q.ok;y.gem=(y.gem||0)+g;y.best=Math.max(y.best||0,st.streak||0);
   saveDoc("stats");
   var pct=Math.round(Q.ok/tot*100),ne=pct>=90?3:pct>=70?2:1,est="★★★".slice(0,ne)+"<i>"+"★★★".slice(ne)+"</i>";
-  $("quiz").innerHTML="<div class=\"card fin\"><span class=\"estrellas\" aria-label=\""+ne+" de 3 estrellas\">"+est+"</span><span class=\"big num\">+"+Q.xp+"</span><h2>puntos en esta sesión</h2><p class=\"sub\">"+Q.ok+" aciertos de "+tot+" respuestas ("+pct+" %).</p>"+(extra.length?"<div class=\"extra\">"+extra.map(function(x){return "<span>"+esc(x)+"</span>";}).join("")+"</div>":"")+"<button type=\"button\" class=\"btn\" id=\"q-otra\">Otra ronda</button><button type=\"button\" class=\"btn sec\" id=\"q-fin\">Volver al inicio</button></div>";
+  $("quiz").innerHTML="<div class=\"card fin\">"+nigi(pct>=70?"fiesta":"feliz",96,true)+"<span class=\"estrellas\" aria-label=\""+ne+" de 3 estrellas\">"+est+"</span><span class=\"big num\">+"+Q.xp+"</span><h2>puntos y <span class=\"precio num\">"+g+"</span> gemas</h2><p class=\"sub\">"+Q.ok+" aciertos de "+tot+" respuestas ("+pct+" %).</p>"+(extra.length?"<div class=\"extra\">"+extra.map(function(x){return "<span>"+esc(x)+"</span>";}).join("")+"</div>":"")+"<button type=\"button\" class=\"btn\" id=\"q-otra\">Otra ronda</button><button type=\"button\" class=\"btn sec\" id=\"q-fin\">Volver al inicio</button></div>";
   Q.done=true;renderTop();
 }
 function leave(){Q=null;go("hoy");refresh();}
@@ -1108,6 +1147,81 @@ function teachCard(c,h){
 document.addEventListener("click",function(e){var b=e.target.closest("[data-paso]");if(b)startStep(+b.dataset.paso);});
 $("ver-todo").addEventListener("click",function(){go("clase");var el=$("mi-vocab");if(el&&el.scrollIntoView)el.scrollIntoView({block:"start"});});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&Q&&Q.locked&&$("q-sig")){e.preventDefault();$("q-sig").click();}});
+/* ---------- Nigi (la mascota), gemas, tienda, protectores y resumen del año ---------- */
+function nigi(humor,px,salta){
+  var eq=(S.stats&&S.stats.eq)||"",ojos,boca,extra="";
+  if(humor==="triste"){ojos='<path d="M41 60q5 5 10 0M69 60q5 5 10 0" fill="none" stroke="#172033" stroke-width="3.5" stroke-linecap="round"/><path d="M80 66q3 6 0 9q-3-3 0-9z" fill="#5aa9e6"/>';boca='<path d="M52 76q8-7 16 0" fill="none" stroke="#172033" stroke-width="3.5" stroke-linecap="round"/>';}
+  else if(humor==="sueno"){ojos='<path d="M41 59h10M69 59h10" stroke="#172033" stroke-width="3.5" stroke-linecap="round"/>';boca='<circle cx="60" cy="73" r="4" fill="#172033"/>';extra='<text x="92" y="30" font-size="16" font-weight="700" fill="#5b6780">z</text><text x="102" y="18" font-size="11" font-weight="700" fill="#5b6780">z</text>';}
+  else if(humor==="fiesta"){ojos='<path d="M41 60q5-8 10 0M69 60q5-8 10 0" fill="none" stroke="#172033" stroke-width="3.5" stroke-linecap="round"/>';boca='<path d="M50 68q10 14 20 0z" fill="#172033"/>';extra='<circle cx="16" cy="22" r="4" fill="#e3a008"/><circle cx="104" cy="30" r="4" fill="#d4432c"/><circle cx="24" cy="46" r="3" fill="#19a7b8"/><circle cx="98" cy="54" r="3" fill="#1b8556"/>';}
+  else{ojos='<circle cx="46" cy="58" r="5" fill="#172033"/><circle cx="74" cy="58" r="5" fill="#172033"/><circle cx="47.5" cy="56.5" r="1.6" fill="#fff"/><circle cx="75.5" cy="56.5" r="1.6" fill="#fff"/>';boca='<path d="M52 68q8 8 16 0" fill="none" stroke="#172033" stroke-width="3.5" stroke-linecap="round"/>';}
+  var acc="";
+  if(eq==="cinta")acc='<path d="M33 40q27-9 54 0l2 8q-29-9-58 0z" fill="#d4432c"/><path d="M88 42l12-5-2 9 6 6-13-2z" fill="#d4432c"/>';
+  if(eq==="gafas")acc='<circle cx="46" cy="58" r="10" fill="none" stroke="#172033" stroke-width="3"/><circle cx="74" cy="58" r="10" fill="none" stroke="#172033" stroke-width="3"/><path d="M56 58h8" stroke="#172033" stroke-width="3"/>';
+  if(eq==="sombrero")acc='<path d="M60 0l34 30q-34 10-68 0z" fill="#d9a441"/><path d="M26 30q34 10 68 0" fill="none" stroke="#a87400" stroke-width="3"/>';
+  if(eq==="bufanda")acc='<path d="M30 80q30 10 60 0l2 10q-32 10-64 0z" fill="#d4432c"/><path d="M78 88l6 18-10-2z" fill="#b8361f"/>';
+  if(eq==="corona")acc='<path d="M40 22l4-16 8 10 8-14 8 14 8-10 4 16z" fill="#e3a008" stroke="#a87400" stroke-width="2"/>';
+  return '<svg class="nigi'+(salta?" salta":"")+'" viewBox="0 0 120 120" width="'+px+'" height="'+px+'" aria-hidden="true">'+extra+'<path d="M60 12c12 0 20 10 36 48 12 28 8 46-36 46s-48-18-36-46c16-38 24-48 36-48z" fill="#fff" stroke="#c9d1e0" stroke-width="3"/><path d="M36 80h48v24q-24 5-48 0z" fill="#1f2a3a"/><circle cx="37" cy="69" r="5" fill="#f7a59a" opacity=".75"/><circle cx="83" cy="69" r="5" fill="#f7a59a" opacity=".75"/>'+ojos+boca+acc+'</svg>';
+}
+var TIENDA=[
+{id:"freeze",t:"Protector de racha",d:"Si un día no practicas, tu racha no se rompe. Puedes guardar 2.",p:100},
+{id:"cinta",t:"Cinta de estudio",d:"Una cinta roja de las de hincar los codos.",p:60},
+{id:"gafas",t:"Gafas redondas",d:"Para que Nigi lea mejor el hiragana.",p:90},
+{id:"bufanda",t:"Bufanda roja",d:"Abrigada para el turno de noche.",p:120},
+{id:"sombrero",t:"Sombrero de paja",d:"El sombrero cónico de toda la vida.",p:150},
+{id:"corona",t:"Corona dorada",d:"No se compra: se gana con 30 días de racha.",p:0,premio:true}];
+function rachaViva(){var st=S.stats,t=today();if(!st.last)return false;var hueco=t-st.last-1;return hueco<=0||hueco<=(st.fz||0);}
+function anio(){var y=String(new Date().getFullYear()),st=S.stats;if(!st.yr||typeof st.yr!=="object")st.yr={};if(!st.yr[y])st.yr[y]={xp:0,ses:0,n:0,ok:0,dias:0,gem:0,best:0,perf:0,lec:0};return st.yr[y];}
+function comprar(id){
+  if(!guard())return;
+  var it=TIENDA.filter(function(x){return x.id===id;})[0],st=S.stats;if(!it)return;
+  if(!st.own||typeof st.own!=="object")st.own={};
+  if(id!=="freeze"&&st.own[id]){st.eq=st.eq===id?"":id;saveDoc("stats");refresh();return;}
+  if(it.premio)return;
+  if(id==="freeze"&&(st.fz||0)>=2){toast("Ya tienes 2 protectores, el máximo");return;}
+  if((st.gems||0)<it.p){toast("Te faltan "+(it.p-(st.gems||0))+" gemas");return;}
+  st.gems-=it.p;
+  if(id==="freeze")st.fz=(st.fz||0)+1;else{st.own[id]=1;st.eq=id;}
+  saveDoc("stats");refresh();toast(id==="freeze"?"Protector guardado. Tienes "+st.fz:"¡Nigi estrena "+it.t.toLowerCase()+"!");
+}
+function renderTienda(){
+  var st=S.stats,own=st.own||{},h="";
+  TIENDA.forEach(function(it){
+    var btn;
+    if(it.id==="freeze")btn="<button type=\"button\" class=\"mini\" data-compra=\"freeze\""+((st.fz||0)>=2?" disabled":"")+">"+((st.fz||0)>=2?"Máximo":"Comprar")+"</button>";
+    else if(own[it.id])btn="<button type=\"button\" class=\"mini sec\" data-compra=\""+it.id+"\">"+(st.eq===it.id?"Quitar":"Poner")+"</button>";
+    else if(it.premio)btn="<span class=\"sub\">30 días</span>";
+    else btn="<button type=\"button\" class=\"mini\" data-compra=\""+it.id+"\">Comprar</button>";
+    h+="<div class=\"item\"><div class=\"txt\"><b>"+esc(it.t)+(it.id==="freeze"?" · tienes "+(st.fz||0):"")+"</b><small>"+esc(it.d)+"</small></div>"+(it.p&&!(own[it.id])?"<span class=\"precio num\">"+it.p+"</span>":"")+btn+"</div>";
+  });
+  $("tienda").innerHTML=h;
+  var t=today(),hoy=st.last===t,viva=rachaViva(),n=viva?(st.streak||0):0,hora=new Date().getHours(),msg,humor="feliz";
+  if(!st.xp){msg="¡Hola! Soy Nigi. Empieza por la primera lección de la ruta y gana tus primeras gemas.";}
+  else if(hoy){msg="¡Hecho por hoy! Llevas "+n+(n===1?" día":" días")+" de racha. Cada sesión te da gemas.";humor="fiesta";}
+  else if(viva&&st.last<t-1){msg="Ayer no practicaste, pero tienes un protector guardado. Practica hoy y tu racha de "+n+" sigue viva.";humor="sueno";}
+  else if(viva){msg=hora>=20?"¡Que se acaba el día! Una ronda rápida y salvas la racha de "+n+".":"Hoy aún no has practicado. ¡A por el día "+(n+1)+"!";humor=hora>=20?"triste":"feliz";}
+  else{msg="Se rompió la racha. No pasa nada: hoy empezamos otra.";humor="triste";}
+  $("saludo").innerHTML=nigi(humor,76)+"<div class=\"bocadillo\">"+esc(msg)+"</div>";
+}
+function verResumen(){
+  var y=anio(),a=new Date().getFullYear(),st=S.stats,pct=y.n?Math.round(y.ok/y.n*100):0;
+  function c(v,l){return "<div><b class=\"num\">"+v+"</b><span>"+l+"</span></div>";}
+  $("quiz").innerHTML="<div class=\"card wrapy\">"+nigi("fiesta",110,true)+"<h2>Tu "+a+" en japonés</h2><p class=\"sub\">Esto es lo que has hecho este año con Nigi.</p><div class=\"wgrid\">"
+    +c(y.dias,"días practicados")+c(y.xp,"puntos")+c(y.ses,"sesiones")+c(pct+" %","de acierto")+c(Math.max(y.best||0,st.streak||0),"mejor racha")+c(count(S.vocab),"palabras en tu lista")
+    +c(count(S.hiragana)+count(S.katakana),"kana marcados")+c(count(S.kanji),"kanji marcados")+c(y.lec||0,"lecciones hechas")+c(y.gem||0,"gemas ganadas")
+    +"</div><p class=\"sub\">Nivel "+nivel(st.xp)+" · "+nombreNivel(nivel(st.xp))+". Los días, sesiones y gemas se cuentan desde el 22 de diciembre de 2026.</p><button type=\"button\" class=\"btn g\" data-volver>Volver</button></div>";
+  go("quiz");
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-compra]");if(b){comprar(b.dataset.compra);return;}
+  if(e.target.closest("[data-resumen]")){verResumen();return;}
+  if(e.target.closest("[data-volver]")){go("hoy");refresh();}
+});
+function normStats(d){
+  var o=clone(d||{});["xp","streak","last","dayXp","day","dayN","dayOk","best","perf","gems","fz"].forEach(function(k){o[k]=+o[k]||0;});
+  ["path","own","hitos","yr"].forEach(function(k){if(!o[k]||typeof o[k]!=="object")o[k]={};});
+  if(typeof o.eq!=="string")o.eq="";
+  return o;
+}
 /* ---------- Niveles y logros ---------- */
 var NIVELES=["Principiante","Aprendiz","Estudiante","Viajero","Residente","Senpai","Sensei"];
 function nivel(xp){return Math.floor(Math.sqrt((xp||0)/100))+1;}
@@ -1319,7 +1433,7 @@ function startLocal(){
 }
 /* ---------- Sincronización en la nube (Firebase), con uso sin conexión ---------- */
 var CLOUD=null,syncedOnce=false,firstDone=false,seen={},existe={};
-function statsFrom(d){return {xp:+d.xp||0,streak:+d.streak||0,last:+d.last||0,dayXp:+d.dayXp||0,day:+d.day||0,dayN:+d.dayN||0,dayOk:+d.dayOk||0,best:+d.best||0,perf:+d.perf||0,path:(d.path&&typeof d.path==="object")?d.path:{}};}
+function statsFrom(d){return normStats(d);}
 function vacio(n){return n==="stats"?{xp:0,streak:0,last:0,dayXp:0,day:0}:{};}
 function todoVisto(){return DOCS.every(function(n){return seen[n];})&&seen.vocab&&seen.notes;}
 function checkReady(){

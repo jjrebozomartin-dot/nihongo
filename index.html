@@ -75,22 +75,44 @@ main{flex:1;overflow-y:auto;padding:16px 16px 24px}
 <div class="wrap">
   <p class="aviso" id="estado" hidden></p>
 
-  <section class="view" id="v-hoy">
+<style>
+#v-login .wrap{max-width:420px;padding-top:4vh}
+.logo{width:92px;height:92px;border-radius:24px;background:linear-gradient(135deg,#2b4a9b,#4d74dc);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:54px;margin:0 auto;box-shadow:0 6px 0 #1f3777;position:relative}
+.logo::after{content:"";position:absolute;right:12px;bottom:12px;width:16px;height:16px;border-radius:50%;background:#e2533b}
+.lt{text-align:center;font-size:26px}
+.lsub{text-align:center}
+.osep{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
+.osep::before,.osep::after{content:"";flex:1;height:1px;background:var(--line)}
+.btn.g{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.centro{display:flex;flex-direction:column;align-items:center;gap:4px}
+</style>
+  <section class="view" id="v-login" hidden>
     <div class="wrap">
-      <div class="card" id="cuenta" hidden>
-        <h2>Cuenta y sincronización</h2>
-        <p class="sub" id="cuenta-estado"></p>
+      <div class="logo" lang="ja" aria-hidden="true">あ</div>
+      <h2 class="lt">Nihongo N5</h2>
+      <p class="sub lsub">Entra con tu cuenta para que el progreso se guarde solo y se vea igual en el iPhone y el iPad.</p>
+      <div class="card">
+        <button class="btn g" type="button" id="b-google">Continuar con Google</button>
+        <div class="osep">o con correo y contraseña</div>
         <form class="form" id="f-login">
           <label for="in-mail">Correo
-            <input id="in-mail" type="email" autocomplete="username" autocapitalize="off" required></label>
+            <input id="in-mail" name="email" type="email" autocomplete="username" autocapitalize="off" inputmode="email" required></label>
           <label for="in-pass">Contraseña (mínimo 6 caracteres)
-            <input id="in-pass" type="password" autocomplete="current-password" required></label>
+            <input id="in-pass" name="password" type="password" autocomplete="current-password" required></label>
           <button class="btn" type="submit">Entrar</button>
           <button class="btn sec" type="button" id="b-crear">Crear cuenta nueva</button>
-          <button class="salir" type="button" id="b-olvido">He olvidado la contraseña</button>
         </form>
-        <button class="salir" type="button" id="b-salir" hidden>Cerrar sesión</button>
+        <div class="centro">
+          <button class="salir" type="button" id="b-olvido">He olvidado la contraseña</button>
+          <button class="salir" type="button" id="b-sincuenta">Seguir sin cuenta, solo en este dispositivo</button>
+        </div>
       </div>
+      <p class="sub lsub">Solo tendrás que entrar una vez en cada dispositivo: la app recuerda tu sesión.</p>
+    </div>
+  </section>
+
+  <section class="view" id="v-hoy">
+    <div class="wrap">
       <div class="card hero">
         <span class="big num" id="pendientes">0</span>
         <div><h2>para repasar hoy</h2><p class="sub" id="pendientes-sub">Marca lo que ya sabes y empieza a practicar.</p></div>
@@ -479,6 +501,12 @@ main{flex:1;overflow-y:auto;padding:16px 16px 24px}
         </form>
         <div class="lista" id="notas-lista"></div>
       </div>
+      <div class="card" id="cuenta" hidden>
+        <h2>Cuenta y sincronización</h2>
+        <p class="sub" id="cuenta-estado"></p>
+        <button class="btn sec" type="button" id="b-entrar-ir" hidden>Entrar con mi cuenta</button>
+        <button class="salir" type="button" id="b-salir" hidden>Cerrar sesión</button>
+      </div>
       <div class="card" id="bk-card">
         <h2>Pasar el progreso a otro dispositivo</h2>
         <p class="sub">El progreso se guarda en este dispositivo. Para llevarlo al iPad (o guardar una copia), copia el código aquí y pégalo allí.</p>
@@ -712,8 +740,8 @@ function refresh(){
 }
 function go(t){
   tab=t;
-  ["hoy","aprende","kana","kanji","clase","quiz"].forEach(function(v){$("v-"+v).hidden=v!==t;});
-  $("tabs").hidden=t==="quiz";
+  ["login","hoy","aprende","kana","kanji","clase","quiz"].forEach(function(v){$("v-"+v).hidden=v!==t;});
+  $("tabs").hidden=t==="quiz"||t==="login";
   document.querySelectorAll("[data-tab]").forEach(function(b){if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   document.querySelector("main").scrollTop=0;
 }
@@ -1362,24 +1390,46 @@ function startCloud(user){
 }
 var AUTHERR={"auth/invalid-credential":"Correo o contraseña incorrectos","auth/wrong-password":"Correo o contraseña incorrectos","auth/user-not-found":"No hay ninguna cuenta con ese correo. Pulsa Crear cuenta nueva","auth/email-already-in-use":"Ya existe una cuenta con ese correo. Pulsa Entrar","auth/weak-password":"La contraseña debe tener al menos 6 caracteres","auth/invalid-email":"Ese correo no es válido","auth/missing-password":"Escribe la contraseña","auth/network-request-failed":"Sin conexión: para entrar la primera vez hace falta internet","auth/operation-not-allowed":"Falta activar el acceso con correo y contraseña en Firebase","auth/too-many-requests":"Demasiados intentos. Espera unos minutos"};
 function authErr(e){toast(AUTHERR[e&&e.code]||("No se pudo: "+((e&&e.code)||"error")));}
+var authSabido=false,sinCuenta=false;
 function pintaCuenta(){
-  var c=$("cuenta");if(!window.NIHONGO_FB||!window.firebase){c.hidden=true;return;}
+  var c=$("cuenta"),hay=!!(window.NIHONGO_FB&&window.firebase);
+  if(!hay){c.hidden=true;return;}
   c.hidden=false;var u=CLOUD&&CLOUD.user;
-  $("f-login").hidden=!!u;$("b-salir").hidden=!u;$("bk-card").hidden=!!u;
-  $("cuenta-estado").textContent=u?("Sesión iniciada como "+(u.email||"tu cuenta")+". "+(navigator.onLine===false?"Sin conexión: lo que hagas se guarda en este dispositivo y se sube solo al volver internet.":"Tu progreso se guarda solo y se ve en todos tus dispositivos.")):"Entra con tu cuenta para que el progreso se guarde solo y se vea igual en el iPhone y el iPad. Si aún no tienes cuenta, escribe tu correo y una contraseña y pulsa Crear cuenta nueva.";
+  $("b-salir").hidden=!u;$("b-entrar-ir").hidden=!!u;$("bk-card").hidden=!!u;
+  $("cuenta-estado").textContent=u?("Sesión iniciada como "+(u.email||"tu cuenta")+". "+(navigator.onLine===false?"Sin conexión: lo que hagas se guarda en este dispositivo y se sube solo al volver internet.":"Tu progreso se guarda solo y se ve en todos tus dispositivos.")):"Ahora mismo estás sin cuenta: el progreso se queda solo en este dispositivo.";
+  if(authSabido&&!u&&!sinCuenta&&tab!=="login"&&!Q)go("login");
+  if(u&&tab==="login")go("hoy");
 }
+AUTHERR["auth/unauthorized-domain"]="Falta añadir jjrebozomartin-dot.github.io a los dominios autorizados de Firebase";
+AUTHERR["auth/popup-closed-by-user"]="Has cerrado la ventana de Google antes de terminar";
+AUTHERR["auth/cancelled-popup-request"]="Has cerrado la ventana de Google antes de terminar";
+AUTHERR["auth/account-exists-with-different-credential"]="Ese correo ya tiene cuenta con contraseña. Entra con correo y contraseña";
 function initCloud(cfg){
   firebase.initializeApp(cfg);
   try{firebase.firestore().enablePersistence({synchronizeTabs:true}).catch(function(){});}catch(e){}
   var auth=firebase.auth();
+  try{var m0=localStorage.getItem("nihongo-mail");if(m0)$("in-mail").value=m0;}catch(e){}
   auth.onAuthStateChanged(function(u){
-    if(u){if(!CLOUD)startCloud(u);}else if(CLOUD){location.reload();return;}
+    authSabido=true;
+    if(u){try{if(u.email)localStorage.setItem("nihongo-mail",u.email);}catch(e){}if(!CLOUD)startCloud(u);}
+    else if(CLOUD){location.reload();return;}
     pintaCuenta();
   });
+  try{auth.getRedirectResult().catch(authErr);}catch(e){}
   function cred(){return [$("in-mail").value.trim(),$("in-pass").value];}
   $("f-login").addEventListener("submit",function(e){e.preventDefault();var c=cred();if(!c[0]||!c[1])return;auth.signInWithEmailAndPassword(c[0],c[1]).catch(authErr);});
   $("b-crear").addEventListener("click",function(){var c=cred();if(!c[0]||c[1].length<6){toast("Escribe tu correo y una contraseña de al menos 6 caracteres");return;}auth.createUserWithEmailAndPassword(c[0],c[1]).catch(authErr);});
   $("b-olvido").addEventListener("click",function(){var m=$("in-mail").value.trim();if(!m){toast("Escribe primero tu correo");return;}auth.sendPasswordResetEmail(m).then(function(){toast("Te he enviado un correo para cambiar la contraseña");},authErr);});
+  $("b-google").addEventListener("click",function(){
+    var prov=new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(prov).catch(function(e){
+      var c=e&&e.code;
+      if(c==="auth/popup-blocked"||c==="auth/operation-not-supported-in-this-environment"||c==="auth/web-storage-unsupported"){auth.signInWithRedirect(prov).catch(authErr);return;}
+      authErr(e);
+    });
+  });
+  $("b-sincuenta").addEventListener("click",function(){sinCuenta=true;go("hoy");});
+  $("b-entrar-ir").addEventListener("click",function(){sinCuenta=false;go("login");});
   $("b-salir").addEventListener("click",function(){auth.signOut().catch(authErr);});
   window.addEventListener("online",checkReady);window.addEventListener("offline",checkReady);
   pintaCuenta();

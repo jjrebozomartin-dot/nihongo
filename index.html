@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nihongo N5">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#19202e" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Nihongo N5</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Plan: tinta índigo (aizome) sobre papel frío, bermellón de sello para la racha. Una columna de móvil, pestañas abajo. */
+:root{--bg:#f1f4f9;--surface:#ffffff;--ink:#172033;--muted:#5b6780;--line:#d9dfea;--accent:#2b4a9b;--accent-ink:#ffffff;--soft:#e4eaf8;--seal:#d4432c;--good:#1b8556;--bad:#c2362b;--goodbg:#dcf3e6;--badbg:#fbe0dc;
+--display:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;--body:system-ui,-apple-system,"Hiragino Sans","Segoe UI",Roboto,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f131c;--surface:#19202e;--ink:#e8ecf6;--muted:#97a2ba;--line:#2b3447;--accent:#86a2f2;--accent-ink:#0f131c;--soft:#222c44;--seal:#f0705a;--good:#4fc48c;--bad:#f07d70;--goodbg:#15382a;--badbg:#45211d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f131c;--surface:#19202e;--ink:#e8ecf6;--muted:#97a2ba;--line:#2b3447;--accent:#86a2f2;--accent-ink:#0f131c;--soft:#222c44;--seal:#f0705a;--good:#4fc48c;--bad:#f07d70;--goodbg:#15382a;--badbg:#45211d;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) 12px calc(16px + env(safe-area-inset-left,0px));background:var(--surface);border-bottom:1px solid var(--line)}
+.top h1{font-size:20px;font-weight:800;flex:1}
+.top h1 span{color:var(--seal)}
+.chip{display:flex;align-items:baseline;gap:5px;padding:5px 11px;border-radius:999px;background:var(--soft);font-size:13px;color:var(--muted)}
+.chip b{font-family:var(--display);font-size:16px;color:var(--ink)}
+.chip.racha b{color:var(--seal)}
+</style>
+<header class="top">
+  <h1>Nihongo <span>N5</span></h1>
+  <div class="chip racha" title="Días seguidos practicando"><b class="num" id="racha">0</b> días</div>
+  <div class="chip" title="Puntos totales"><b class="num" id="xp">0</b> pts</div>
+</header>
+
+<style>
+main{flex:1;overflow-y:auto;padding:16px 16px 24px}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.view[hidden]{display:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card h2{font-size:17px}
+.sub{color:var(--muted);font-size:14px;margin:0}
+.btn{border:0;border-radius:14px;padding:14px 16px;background:var(--accent);color:var(--accent-ink);font-family:var(--display);font-weight:700;font-size:17px;box-shadow:0 3px 0 rgba(0,0,0,.22)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
+.btn.sec{background:var(--soft);color:var(--ink);box-shadow:none;font-size:15px;padding:11px 14px}
+.btn:disabled{opacity:.45;cursor:default}
+.aviso{font-size:14px;color:var(--muted);background:var(--soft);border-radius:12px;padding:10px 12px;margin:0}
+.aviso[hidden]{display:none}
+.hero{flex-direction:row;align-items:center;gap:16px}
+.hero .big{font-family:var(--display);font-weight:800;font-size:52px;line-height:1;color:var(--accent)}
+.hero div{flex:1}
+.bar{height:10px;border-radius:999px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .3s}
+.bar.meta i{background:var(--seal)}
+.prog{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center;font-size:14px}
+.prog span:last-child{color:var(--muted)}
+.decks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+<main>
+<div class="wrap">
+  <p class="aviso" id="estado" hidden></p>
+
+  <section class="view" id="v-hoy">
+    <div class="wrap">
+      <div class="card" id="cuenta" hidden>
+        <h2>Cuenta y sincronización</h2>
+        <p class="sub" id="cuenta-estado"></p>
+        <form class="form" id="f-login">
+          <label for="in-mail">Correo
+            <input id="in-mail" type="email" autocomplete="username" autocapitalize="off" required></label>
+          <label for="in-pass">Contraseña (mínimo 6 caracteres)
+            <input id="in-pass" type="password" autocomplete="current-password" required></label>
+          <button class="btn" type="submit">Entrar</button>
+          <button class="btn sec" type="button" id="b-crear">Crear cuenta nueva</button>
+          <button class="salir" type="button" id="b-olvido">He olvidado la contraseña</button>
+        </form>
+        <button class="salir" type="button" id="b-salir" hidden>Cerrar sesión</button>
+      </div>
+      <div class="card hero">
+        <span class="big num" id="pendientes">0</span>
+        <div><h2>para repasar hoy</h2><p class="sub" id="pendientes-sub">Marca lo que ya sabes y empieza a practicar.</p></div>
+      </div>
+      <button class="btn" id="practicar" type="button">Practicar 10 preguntas</button>
+      <div class="card">
+        <h2>Ruta de lecciones</h2>
+        <p class="sub">Cada lección te enseña primero todas sus palabras y luego te las pregunta. Ve en orden o salta a la que necesites.</p>
+        <button class="btn sec" type="button" id="ver-todo">Ver todas mis palabras antes de practicar</button>
+        <div class="ruta" id="ruta"></div>
+      </div>
+      <div class="card">
+        <h2 id="nivel-t">Nivel 1</h2>
+        <div class="bar"><i id="nivel-bar"></i></div>
+        <p class="sub" id="nivel-sub">Gana puntos para subir de nivel.</p>
+      </div>
+      <div class="card">
+        <h2>Meta de hoy</h2>
+        <div class="bar meta"><i id="meta-bar"></i></div>
+        <p class="sub"><span class="num" id="meta-txt">0</span> de 50 puntos. Cada acierto suma 10, y a partir de 5 seguidos, 15.</p>
+        <p class="sub" id="hoy-stats"></p>
+      </div>
+      <div class="card">
+        <h2>Camino al N5</h2>
+        <div class="prog" id="prog"></div>
+        <p class="sub">El N5 pide los dos silabarios, unos 100 kanji y unas 800 palabras.</p>
+      </div>
+      <div class="card">
+        <div class="rofila"><h2>Entrenamientos</h2><button type="button" class="rob" data-ro>Romaji: visible</button></div>
+        <p class="sub">Para repasar a ratos. Los tres últimos usan las letras que hayas marcado en Kana.</p>
+        <button class="btn sec tr" type="button" data-train="pron"><span class="ic" style="--c:var(--k9)" lang="ja" aria-hidden="true">私</span><span>Pronombres</span> <small>yo, tú, él, ella, nosotros, vosotros, ellos y ellas, hasta que salgan solos</small></button>
+        <button class="btn sec tr" type="button" data-train="part"><span class="ic" style="--c:var(--k3)" lang="ja" aria-hidden="true">助</span><span>Partículas は も と の</span> <small>huecos y frases como las de la ficha: «el gato de Ana y mi tío»</small></button>
+        <button class="btn sec tr" type="button" data-train="frases"><span class="ic" style="--c:var(--k1)" lang="ja" aria-hidden="true">文</span><span>Frases con pronombres</span> <small>construye y lee frases como las de la ficha</small></button>
+        <button class="btn sec tr" type="button" data-train="gram"><span class="ic" style="--c:var(--k2)" lang="ja" aria-hidden="true">法</span><span>Gramática</span> <small>completa el hueco: は, です, じゃないです, か, と, たち…</small></button>
+        <button class="btn sec tr" type="button" data-train="situ"><span class="ic" style="--c:var(--k3)" lang="ja" aria-hidden="true">話</span><span>¿Qué dices cuando…?</span> <small>saludos y agradecimientos según la situación</small></button>
+        <button class="btn sec tr" type="button" data-train="oir"><span class="ic" style="--c:var(--k8)" lang="ja" aria-hidden="true">聞</span><span>Escuchar</span> <small>oyes la palabra o la frase y eliges la traducción o la montas</small></button>
+        <button class="btn sec tr" type="button" data-train="escribir"><span class="ic" style="--c:var(--k4)" lang="ja" aria-hidden="true">書</span><span>Escribir letra a letra</span> <small>tus palabras y frases, letra a letra, con el hiragana, katakana y kanji que has marcado</small></button>
+        <button class="btn sec tr" type="button" data-train="leer"><span class="ic" style="--c:var(--k5)" lang="ja" aria-hidden="true">読</span><span>Leer palabras</span> <small>ves la palabra o la frase en japonés y tecleas cómo se lee</small></button>
+        <button class="btn sec tr" type="button" data-train="trazar"><span class="ic" style="--c:var(--k6)" lang="ja" aria-hidden="true">筆</span><span>Trazar letras</span> <small>dibuja con el dedo las letras marcadas</small></button>
+        <button class="btn sec tr" type="button" data-train="debil"><span class="ic" style="--c:var(--k7)" lang="ja" aria-hidden="true">弱</span><span>Mis puntos débiles</span> <small>lo que más has fallado</small></button>
+      </div>
+      <div class="card">
+        <h2>Logros <span class="num sub" id="logros-n"></span></h2>
+        <div class="logros" id="logros"></div>
+      </div>
+      <div class="card">
+        <h2>Practicar solo una parte</h2>
+        <div class="decks">
+          <button class="btn sec" type="button" data-deck="hiragana">Hiragana</button>
+          <button class="btn sec" type="button" data-deck="katakana">Katakana</button>
+          <button class="btn sec" type="button" data-deck="kanji">Kanji</button>
+          <button class="btn sec" type="button" data-deck="vocab">Vocabulario</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<style>
+.lecc{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0 16px}
+.lecc summary{font-family:var(--display);font-weight:700;font-size:17px;padding:14px 0;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.lecc summary::-webkit-details-marker{display:none}
+.lecc summary::after{content:"+";color:var(--accent);font-size:20px;line-height:1}
+.lecc[open] summary::after{content:"–"}
+.lecc .cuerpo{display:flex;flex-direction:column;gap:10px;padding-bottom:16px;font-size:15px}
+.lecc p{margin:0}
+.lecc .ej{background:var(--soft);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.lecc .ej b{font-family:var(--display);font-size:18px}
+.lecc .ej span{color:var(--muted);font-size:14px}
+.tabla{display:grid;grid-template-columns:auto auto 1fr;gap:6px 14px;align-items:baseline}
+.tabla b{font-family:var(--display);font-size:17px}
+.tabla i{font-style:normal;color:var(--muted);font-size:14px}
+.tabla b{white-space:nowrap}
+.tabla.larga{grid-template-columns:1fr;gap:0}
+.tabla.larga span{margin-bottom:10px}
+.btn small{display:block;font-family:var(--body);font-weight:400;font-size:13px;opacity:.8}
+.linea{min-height:66px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;align-content:flex-start}
+.banco{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:4px 0}
+.tile{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:7px 12px;font-family:var(--display);font-weight:700;font-size:18px;box-shadow:0 2px 0 var(--line);display:flex;flex-direction:column;align-items:center;line-height:1.25}
+.tile small{font-family:var(--body);font-weight:400;font-size:12px;color:var(--muted)}
+.tile.used{visibility:hidden}
+.sinro .preg .lec:not(.es),.sinro .op small,.sinro .tile small{display:none}
+.rob{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;font-size:12px;padding:5px 10px;white-space:nowrap}
+.rob[aria-pressed="false"]{border-color:var(--seal);color:var(--seal);font-weight:700}
+.rofila{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rofila .rob{font-size:14px;padding:8px 14px}
+
+.oir.grande{width:104px;height:104px;border-radius:50%;justify-content:center;padding:0;background:var(--accent);color:var(--accent-ink);box-shadow:0 6px 0 rgba(0,0,0,.25);margin:8px 0}
+.oir.grande:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.oir.grande svg{width:48px;height:48px}
+
+.ruta{display:flex;flex-direction:column;gap:14px;padding:4px 0 2px}
+.paso{display:grid;grid-template-columns:66px 1fr;gap:14px;align-items:center;background:none;border:0;padding:0;text-align:left;width:calc(100% - 44px)}
+.paso:nth-child(4n+2),.paso:nth-child(4n+4){margin-left:22px}.paso:nth-child(4n+3){margin-left:44px}
+.nodo{position:relative;width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:27px;color:#fff;background:#3d63c9;box-shadow:0 6px 0 #26428f}
+.paso:active .nodo{transform:translateY(4px);box-shadow:0 2px 0 #26428f}
+.paso.hecho .nodo{background:#e3a008;box-shadow:0 6px 0 #a87400}
+.paso.sig .nodo{background:#d4432c;box-shadow:0 6px 0 #9f2d1b,0 0 0 6px rgba(212,67,44,.18)}
+.paso.hecho .nodo::after{content:"✓";position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:var(--good);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;border:2px solid var(--surface)}
+.paso b{font-family:var(--display);font-size:16px;display:block}
+.paso span.d{font-size:13px;color:var(--muted)}
+.paso .ya{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--seal);display:block}
+.ense{align-items:center;text-align:center;padding:26px 16px;gap:8px}
+.ense .et{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--seal)}
+.ense .p{font-family:var(--display);font-weight:800;font-size:56px;line-height:1.2;color:var(--accent);overflow-wrap:anywhere}
+.ense .p.txt{font-size:30px}
+.ense .lec{color:var(--muted);font-size:17px}
+.ense .sig{font-family:var(--display);font-size:20px}
+.estrellas{font-size:34px;letter-spacing:6px;color:#e3a008;line-height:1}
+.estrellas i{font-style:normal;color:var(--line)}
+
+.fb.bien{background:var(--goodbg);border:2px solid var(--good)}
+.fb.mal{background:var(--badbg);border:2px solid var(--bad)}
+.linea.bien{border-bottom-color:var(--good)}.linea.bien .tile{border-color:var(--good);color:var(--good);box-shadow:0 2px 0 var(--good);background:var(--goodbg)}
+.linea.mal{border-bottom-color:var(--bad)}.linea.mal .tile{border-color:var(--bad);color:var(--bad);box-shadow:0 2px 0 var(--bad);background:var(--badbg)}
+.form input.bien{border:2px solid var(--good);background:var(--goodbg)}.form input.mal{border:2px solid var(--bad);background:var(--badbg)}
+.op.bien{background:var(--goodbg)}.op.mal{background:var(--badbg)}
+.oir{border:0;background:var(--soft);color:var(--accent);border-radius:999px;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;font-size:14px;font-weight:600;flex:none}
+.oir.solo{padding:8px;width:38px;height:38px;justify-content:center}
+.lecc .ej b,.lecc .tabla b{cursor:pointer;text-decoration:underline dotted var(--line);text-underline-offset:5px}
+
+.logros{display:flex;flex-wrap:wrap;gap:8px}
+.logro{font-size:13px;padding:6px 11px;border-radius:999px;border:1px dashed var(--line);color:var(--muted)}
+.logro.on{border:1px solid var(--seal);color:var(--ink);background:var(--soft);font-weight:600}
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+.fb.bien,.fin .big{animation:pop .28s ease-out}
+.combo{font-family:var(--display);font-weight:800;color:var(--seal)}
+.fin .extra{display:flex;flex-direction:column;gap:4px;font-weight:600}
+
+.lienzo{position:relative;width:min(100%,280px);aspect-ratio:1;margin:0 auto;border:2px dashed var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+.lienzo canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.lienzo span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:500;font-size:200px;line-height:1;color:var(--seal);opacity:.35}
+.lienzo span[hidden]{display:none}
+.banco.kana .tile,.linea.kana .tile{font-size:26px;min-width:48px}
+
+</style>
+  <section class="view" id="v-aprende" hidden>
+    <div class="wrap">
+      <p class="sub">Las explicaciones de lo que llevas dado. Abre un tema, léelo y practica justo debajo. Toca cualquier palabra en japonés para oírla.</p>
+
+      <details class="lecc" open><summary>1. Pronombres</summary><div class="cuerpo">
+        <div class="tabla">
+          <b lang="ja">わたし</b><i>watashi</i><span>yo</span>
+          <b lang="ja">ぼく</b><i>boku</i><span>yo (lo dicen los chicos, más informal)</span>
+          <b lang="ja">あなた</b><i>anata</i><span>tú, usted</span>
+          <b lang="ja">かれ</b><i>kare</i><span>él</span>
+          <b lang="ja">かのじょ</b><i>kanojo</i><span>ella</span>
+          <b lang="ja">わたしたち</b><i>watashitachi</i><span>nosotros, nosotras</span>
+          <b lang="ja">あなたたち</b><i>anatatachi</i><span>ustedes, vosotros</span>
+          <b lang="ja">かれら</b><i>karera</i><span>ellos (también かれたち)</span>
+          <b lang="ja">かのじょたち</b><i>kanojotachi</i><span>ellas</span>
+        </div>
+        <p>Truco: el plural se hace añadiendo <b lang="ja">たち</b> (tachi). わたし → わたしたち, あなた → あなたたち, かのじょ → かのじょたち.</p>
+        <p>No cambian según sea sujeto u objeto, y el verbo tampoco cambia: です vale para soy, eres, es, somos y son.</p>
+        <button class="btn sec" type="button" data-train="pron">Practicar solo los pronombres</button>
+        <button class="btn sec" type="button" data-train="frases">Practicar frases con pronombres</button>
+      </div></details>
+
+      <details class="lecc"><summary>2. A は B です: «A es B»</summary><div class="cuerpo">
+        <p>Orden: quién + <b lang="ja">は</b> + qué es + <b lang="ja">です</b>. El «es» va siempre al final.</p>
+        <div class="ej"><b lang="ja">わたしは マリア です。</b><span>watashi wa Maria desu · Yo soy María.</span></div>
+        <div class="ej"><b lang="ja">かれは アメリカじん です。</b><span>kare wa amerikajin desu · Él es americano.</span></div>
+        <p><b lang="ja">は</b> es la partícula que marca de quién hablas. Se escribe con la letra «ha» pero aquí se lee <b>wa</b>. No significa «ser»: el «ser» es です.</p>
+        <p>Para decir «señor/señora» se añade <b lang="ja">さん</b> al nombre: あいこさん. Nunca te lo pones a ti mismo.</p>
+      </div></details>
+
+      <details class="lecc"><summary>3. Negar y preguntar</summary><div class="cuerpo">
+        <p>Solo cambia el final de la frase:</p>
+        <div class="tabla">
+          <b lang="ja">です</b><i>desu</i><span>es (afirmación)</span>
+          <b lang="ja">じゃないです</b><i>janai desu</i><span>no es</span>
+          <b lang="ja">ですか</b><i>desu ka</i><span>¿es…? (pregunta)</span>
+        </div>
+        <div class="ej"><b lang="ja">わたしは マリオ じゃないです。</b><span>watashi wa Mario janai desu · Yo no soy Mario.</span></div>
+        <div class="ej"><b lang="ja">あなたは かんこくじん ですか。</b><span>anata wa kankokujin desu ka · ¿Tú eres coreano?</span></div>
+        <div class="ej"><b lang="ja">はい、かんこくじん です。</b><span>hai, kankokujin desu · Sí, soy coreano.</span></div>
+        <div class="ej"><b lang="ja">いいえ、かんこくじん じゃないです。</b><span>iie, kankokujin janai desu · No, no soy coreano.</span></div>
+        <div class="ej"><b lang="ja">いいえ、かんこくじん じゃないです。にほんじん です。</b><span>iie, kankokujin janai desu. nihonjin desu · No, no soy coreano. Soy japonés.</span></div>
+        <p>Otras formas de «no es», más formales: じゃありません (ja arimasen) y ではありません (dewa arimasen). Significan lo mismo.</p>
+        <p>Al responder se suele quitar el sujeto: ya se sabe de quién se habla. En japonés la pregunta no lleva «¿?», la marca el か.</p>
+        <button class="btn sec" type="button" data-train="frases">Practicar: afirmar, negar y preguntar</button>
+        <button class="btn sec" type="button" data-train="gram">Ejercicios de gramática</button>
+      </div></details>
+
+      <details class="lecc"><summary>4. Países, idiomas y nacionalidades</summary><div class="cuerpo">
+        <p>País + <b lang="ja">じん</b> (jin) = la persona. País + <b lang="ja">ご</b> (go) = el idioma. No hay masculino ni femenino.</p>
+        <div class="tabla">
+          <b lang="ja">にほん</b><i>nihon</i><span>Japón → にほんじん, にほんご</span>
+          <b lang="ja">スペイン</b><i>supein</i><span>España → スペインじん, スペインご</span>
+          <b lang="ja">アメリカ</b><i>amerika</i><span>Estados Unidos</span>
+          <b lang="ja">かんこく</b><i>kankoku</i><span>Corea (韓国)</span>
+          <b lang="ja">ちゅうごく</b><i>chuugoku</i><span>China (中国)</span>
+          <b lang="ja">フランス</b><i>furansu</i><span>Francia</span>
+          <b lang="ja">ドイツ</b><i>doitsu</i><span>Alemania</span>
+          <b lang="ja">イギリス</b><i>igirisu</i><span>Inglaterra, Reino Unido</span>
+          <b lang="ja">ロシア</b><i>roshia</i><span>Rusia</span>
+          <b lang="ja">メキシコ</b><i>mekishiko</i><span>México</span>
+          <b lang="ja">ブラジル</b><i>burajiru</i><span>Brasil</span>
+        </div>
+        <p>Los países extranjeros y los nombres extranjeros se escriben en katakana; por eso tu ficha tiene tanto katakana. De momento apóyate en el romaji.</p>
+        <button class="btn sec" type="button" data-train="frases">Practicar con nacionalidades</button>
+      </div></details>
+
+      <details class="lecc"><summary>5. と: «y» entre dos personas</summary><div class="cuerpo">
+        <p><b lang="ja">と</b> (to) une dos nombres o dos sustantivos, como en la Actividad 2 de tu ficha.</p>
+        <div class="ej"><b lang="ja">はるとと あいこは にほんじん です。</b><span>Haruto to Aiko wa nihonjin desu · Haruto y Aiko son japoneses.</span></div>
+        <p>Fíjate en «はるとと»: la primera と es el final del nombre Haruto y la segunda es el «y».</p>
+      </div></details>
+
+      <details class="lecc"><summary>6. Gracias: ございます y ございました</summary><div class="cuerpo">
+        <div class="tabla larga">
+          <b lang="ja">ありがとう</b><i>arigatou</i><span>gracias (informal, con amigos)</span>
+          <b lang="ja">ありがとうございます</b><i>arigatou gozaimasu</i><span>gracias, por algo de ahora mismo o que sigue</span>
+          <b lang="ja">ありがとうございました</b><i>arigatou gozaimashita</i><span>gracias, por algo que ya terminó</span>
+        </div>
+        <p>La forma de pasado es <b>gozaimashita</b> (ました), no «gozaimashite».</p>
+        <div class="ej"><b lang="ja">ありがとうございます</b><span>Te pasan la sal, te abren la puerta, te están ayudando ahora.</span></div>
+        <div class="ej"><b lang="ja">ありがとうございました</b><span>Al acabar la clase, al salir de una tienda, por la ayuda de ayer.</span></div>
+        <p>No hay un «gracias» en futuro: ます sirve para presente y futuro.</p>
+        <p>Es el mismo patrón que verás en todos los verbos:</p>
+        <div class="tabla">
+          <b lang="ja">〜ます</b><i>-masu</i><span>presente y futuro: わかります, entiendo</span>
+          <b lang="ja">〜ました</b><i>-mashita</i><span>pasado: わかりました, entendí</span>
+          <b lang="ja">〜ません</b><i>-masen</i><span>negativo: わかりません, no entiendo</span>
+        </div>
+        <p>Respuestas: <b lang="ja">どういたしまして</b> (de nada) o <b lang="ja">こちらこそ</b> (gracias a ti, igualmente).</p>
+        <button class="btn sec" type="button" data-train="situ">Practicar: ¿cuál digo en cada caso?</button>
+      </div></details>
+
+      <details class="lecc"><summary>7. Saludos que van en pareja</summary><div class="cuerpo">
+        <p>Uno lo dice el que se mueve y el otro el que se queda:</p>
+        <div class="ej"><b lang="ja">いってきます → いってらっしゃい</b><span>ittekimasu, «me voy y vuelvo» (el que sale) → itterasshai, «ve con cuidado» (el que se queda).</span></div>
+        <div class="ej"><b lang="ja">ただいま → おかえりなさい</b><span>tadaima, «ya estoy en casa» (el que llega) → okaerinasai, «bienvenido» (el que estaba dentro).</span></div>
+        <div class="ej"><b lang="ja">いただきます → ごちそうさまでした</b><span>itadakimasu, antes de comer → gochisousama deshita, al terminar de comer.</span></div>
+        <div class="ej"><b lang="ja">こんばんは / おやすみなさい</b><span>konbanwa es «buenas noches» al saludar; oyasuminasai es al irse a dormir.</span></div>
+        <div class="ej"><b lang="ja">ごめんなさい / すみません</b><span>gomennasai, perdón con gente cercana; sumimasen, más formal y también para llamar la atención.</span></div>
+        <p>こんにちは y こんばんは acaban en は, que aquí se lee «wa».</p>
+        <button class="btn sec" type="button" data-train="situ">Practicar los saludos por situación</button>
+      </div></details>
+
+      <details class="lecc"><summary>8. Familia: cuidado con las vocales largas</summary><div class="cuerpo">
+        <div class="tabla">
+          <b lang="ja">おじいさん</b><i>ojiisan</i><span>abuelo</span>
+          <b lang="ja">おじさん</b><i>ojisan</i><span>tío</span>
+          <b lang="ja">おばあさん</b><i>obaasan</i><span>abuela</span>
+          <b lang="ja">おばさん</b><i>obasan</i><span>tía</span>
+        </div>
+        <p>La vocal larga cambia la palabra. Lo mismo pasa con おとうさん (papá), おかあさん (mamá), おにいさん (hermano mayor) y おねえさん (hermana mayor): todas alargan la vocal.</p>
+        <p>Hermanos menores, sin さん: おとうと (hermano) e いもうと (hermana).</p>
+        <button class="btn sec" type="button" data-deck="vocab">Practicar vocabulario</button>
+      </div></details>
+
+      <p class="sep">Clase 2 · Las partículas は も と の</p>
+      <p class="sub">Una partícula es una letra pequeña que se pega DETRÁS de una palabra para decir qué pinta esa palabra en la frase. En español usamos palabras sueltas («de», «y», «también»); en japonés van pegadas detrás.</p>
+
+      <details class="lecc"><summary>9. は (wa): de quién hablo</summary><div class="cuerpo">
+        <p>Se pone detrás de la persona o cosa de la que vas a decir algo. Piensa en «En cuanto a…».</p>
+        <div class="ej"><b lang="ja">わたしは ハビ です。</b><span>watashi wa Habi desu · Yo soy Javi. (En cuanto a mí: soy Javi.)</span></div>
+        <div class="ej"><b lang="ja">かれは せんせい です。</b><span>kare wa sensei desu · Él es profesor.</span></div>
+        <p>Recuerda: se escribe con la letra «ha», pero como partícula se lee <b>wa</b>.</p>
+        <p>Truco: si en español puedes decir «X es…», detrás de X va は.</p>
+      </div></details>
+
+      <details class="lecc"><summary>10. も (mo): también</summary><div class="cuerpo">
+        <p>Significa «también». Se pone en el MISMO sitio que は y la sustituye: o va は, o va も, nunca las dos.</p>
+        <div class="ej"><b lang="ja">わたしは スペインじん です。</b><span>watashi wa supeinjin desu · Yo soy español.</span></div>
+        <div class="ej"><b lang="ja">かれも スペインじん です。</b><span>kare mo supeinjin desu · Él también es español.</span></div>
+        <p>Truco: si en español dices «también», quita は y pon も.</p>
+        <button class="btn sec" type="button" data-train="part">Practicar las partículas</button>
+      </div></details>
+
+      <details class="lecc"><summary>11. と (to): y</summary><div class="cuerpo">
+        <p>Es la «y» que une dos cosas o dos personas. Va en medio, igual que en español.</p>
+        <div class="ej"><b lang="ja">ねこ と いぬ</b><span>neko to inu · el gato y el perro</span></div>
+        <div class="ej"><b lang="ja">おとうさん と おかあさん</b><span>otousan to okaasan · papá y mamá</span></div>
+        <p>Solo sirve para unir nombres de cosas o personas, no para unir frases enteras.</p>
+      </div></details>
+
+      <details class="lecc"><summary>12. の (no): «de», pero al revés</summary><div class="cuerpo">
+        <p>Es el «de» de pertenencia. Lo difícil: en japonés el DUEÑO va primero y la cosa después. Justo al revés que en español.</p>
+        <div class="ej"><b lang="ja">アナ の ねこ</b><span>Ana no neko · el gato de Ana (Ana → de → gato)</span></div>
+        <div class="ej"><b lang="ja">わたし の ほん</b><span>watashi no hon · mi libro (yo → de → libro)</span></div>
+        <p>«Mi» no existe como palabra: es <b lang="ja">わたしの</b> («de yo»). Igual «su»: <b lang="ja">かれの</b> (de él) o <b lang="ja">かのじょの</b> (de ella).</p>
+        <p>Se pueden encadenar varios の. Siempre de dueño a cosa:</p>
+        <div class="ej"><b lang="ja">わたし の おじいさん の くるま</b><span>watashi no ojiisan no kuruma · el coche de mi abuelo (yo → abuelo → coche)</span></div>
+        <p>Truco: lee la frase española de DERECHA a IZQUIERDA. «El coche de mi abuelo» → mi (わたしの) · abuelo (おじいさんの) · coche (くるま).</p>
+      </div></details>
+
+      <details class="lecc"><summary>13. Cómo resolver las frases de la ficha</summary><div class="cuerpo">
+        <p>Todas son «algo de alguien Y algo de alguien». Hazlo en tres pasos:</p>
+        <p><b>1.</b> Parte la frase por la «y». Te quedan dos trozos.</p>
+        <p><b>2.</b> Dale la vuelta a cada trozo con の (dueño primero).</p>
+        <p><b>3.</b> Junta los dos trozos con と.</p>
+        <div class="ej"><span>El libro de mi abuelo y el paraguas de María.</span><span>Trozo 1: el libro de mi abuelo → <b lang="ja">わたし の おじいさん の ほん</b></span><span>Trozo 2: el paraguas de María → <b lang="ja">マリア の かさ</b></span><span>Junto: <b lang="ja">わたし の おじいさん の ほん と マリア の かさ</b></span></div>
+        <p>Y la Actividad 2 (rellenar huecos): mira qué tiene sentido. Si la segunda palabra es dueña de la tercera, va の; si son dos cosas sueltas, va と.</p>
+        <button class="btn sec" type="button" data-train="part">Practicar frases como las de la ficha</button>
+      </div></details>
+
+    </div>
+  </section>
+
+<style>
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:9px;font-family:var(--display);font-weight:700;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.fila{display:grid;grid-template-columns:44px repeat(5,1fr);gap:6px;align-items:stretch}
+.filabtn{border:1px dashed var(--line);background:none;border-radius:10px;font-size:12px;color:var(--muted);padding:0}
+.filabtn.on{border-style:solid;border-color:var(--accent);color:var(--accent)}
+.cell{position:relative;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:1px;overflow:hidden;min-width:0}
+.cell .ch{font-family:var(--display);font-weight:700;font-size:24px;line-height:1.15;color:var(--muted)}
+.cell .ro{font-size:11px;color:var(--muted);text-align:center;overflow-wrap:anywhere;line-height:1.2}
+.cell.on{background:var(--soft);border-color:var(--accent)}
+.cell.on .ch{color:var(--accent)}
+.cell i{position:absolute;left:0;bottom:0;height:4px;background:var(--good)}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
+.kgrid .ch{font-size:28px}
+.sep{font-family:var(--display);font-size:14px;color:var(--muted);margin:8px 0 0}
+</style>
+  <section class="view" id="v-kana" hidden>
+    <div class="wrap">
+      <div class="seg" role="group" aria-label="Silabario">
+        <button type="button" data-script="hiragana" aria-pressed="true">Hiragana</button>
+        <button type="button" data-script="katakana" aria-pressed="false">Katakana</button>
+      </div>
+      <div class="seg" role="group" aria-label="Al tocar">
+        <button type="button" data-tap="marcar" aria-pressed="true">Tocar para marcar</button>
+        <button type="button" data-tap="oir" aria-pressed="false">Tocar para escuchar</button>
+      </div>
+      <p class="sub">Toca cada letra que te haya enseñado el profesor, o el botón de la izquierda para añadir la fila entera. Solo te preguntaré las marcadas. La barra verde muestra cuánto la dominas.</p>
+      <div class="wrap" id="kana-grid" style="gap:6px"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-kanji" hidden>
+    <div class="wrap">
+      <div class="seg" role="group" aria-label="Al tocar">
+        <button type="button" data-tap="marcar" aria-pressed="true">Tocar para marcar</button>
+        <button type="button" data-tap="oir" aria-pressed="false">Tocar para escuchar</button>
+      </div>
+      <p class="sub">Los kanji del N5. Toca los que ya hayas visto en clase para que entren en tus repasos. <span class="num" id="kanji-cuenta"></span></p>
+      <div class="kgrid" id="kanji-grid"></div>
+    </div>
+  </section>
+
+<style>
+.form{display:grid;gap:10px}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.form input,.form textarea{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;font-size:16px;color:var(--ink);width:100%}
+.form textarea{min-height:84px;resize:vertical}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lista{display:flex;flex-direction:column;gap:6px}
+.item{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.item .jp{font-family:var(--display);font-weight:700;font-size:19px}
+.item .txt{flex:1;min-width:0;overflow-wrap:anywhere}
+.item small{display:block;color:var(--muted);font-size:13px}
+.quitar{border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline;padding:6px}
+.nota{white-space:pre-wrap}
+</style>
+  <section class="view" id="v-clase" hidden>
+    <div class="wrap">
+      <div class="card">
+        <h2>Añadir palabra de clase</h2>
+        <form class="form" id="f-vocab" autocomplete="off">
+          <label for="in-jp">Japonés
+            <input id="in-jp" lang="ja" placeholder="おはよう" required></label>
+          <div class="dos">
+            <label for="in-lec">Lectura (opcional)
+              <input id="in-lec" placeholder="ohayou" autocapitalize="off"></label>
+            <label for="in-es">Español
+              <input id="in-es" placeholder="buenos días" required></label>
+          </div>
+          <label for="in-clase">Clase
+            <input id="in-clase" placeholder="Clase 2"></label>
+          <button class="btn" type="submit">Añadir palabra</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2 id="mi-vocab">Mi vocabulario <span class="num sub" id="vocab-cuenta"></span></h2>
+        <div class="lista" id="vocab-lista"><p class="sub">Todavía no hay palabras. Añade las de tu última clase y entrarán en el repaso de hoy.</p></div>
+      </div>
+      <div class="card">
+        <h2>Apuntes de gramática</h2>
+        <form class="form" id="f-nota">
+          <label for="in-nota">Lo que explicó el profesor
+            <textarea id="in-nota" placeholder="は (wa) marca el tema de la frase: わたしは ハビ です"></textarea></label>
+          <button class="btn sec" type="submit">Guardar apunte</button>
+        </form>
+        <div class="lista" id="notas-lista"></div>
+      </div>
+      <div class="card" id="bk-card">
+        <h2>Pasar el progreso a otro dispositivo</h2>
+        <p class="sub">El progreso se guarda en este dispositivo. Para llevarlo al iPad (o guardar una copia), copia el código aquí y pégalo allí.</p>
+        <button class="btn sec" type="button" id="bk-copiar">Copiar mi progreso</button>
+        <form class="form" id="f-bk">
+          <label for="in-bk">Código de progreso
+            <textarea id="in-bk" placeholder="Pega aquí el código copiado en el otro dispositivo" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea></label>
+          <button class="btn sec" type="submit">Cargar este progreso</button>
+        </form>
+        <p class="sub">Cargar un código sustituye el progreso que haya en este dispositivo.</p>
+      </div>
+    </div>
+  </section>
+
+<style>
+.qtop{display:flex;align-items:center;gap:12px}
+.qtop .bar{flex:1}
+.salir{border:0;background:none;color:var(--muted);font-size:14px;padding:6px 0;text-decoration:underline}
+.preg{text-align:center;padding:20px 8px 8px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.preg .et{color:var(--muted);font-size:15px}
+.preg .p{font-family:var(--display);font-weight:800;font-size:76px;line-height:1.15;overflow-wrap:anywhere}
+.preg .p.txt{font-size:32px}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.op{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:16px 8px;font-family:var(--display);font-weight:700;font-size:20px;min-height:68px;overflow-wrap:anywhere;box-shadow:0 3px 0 var(--line)}
+.op.jp{font-size:30px}
+.op.sm{font-size:17px}
+.op small{display:block;font-family:var(--body);font-size:13px;font-weight:400;color:var(--muted)}
+.preg .lec{color:var(--muted);font-size:16px}
+.op.bien{border-color:var(--good);color:var(--good);box-shadow:0 3px 0 var(--good)}
+.op.mal{border-color:var(--bad);color:var(--bad);box-shadow:0 3px 0 var(--bad)}
+.fb{border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--soft)}
+.fb[hidden]{display:none}
+.fb b{font-family:var(--display);font-size:18px}
+.fb.bien b{color:var(--good)}.fb.mal b{color:var(--bad)}
+.fin{text-align:center;align-items:center;padding:28px 16px}
+.fin .big{font-family:var(--display);font-weight:800;font-size:56px;color:var(--seal);line-height:1}
+</style>
+  <section class="view" id="v-quiz" hidden>
+    <div class="wrap" id="quiz"></div>
+  </section>
+</div>
+</main>
+
+<style>
+.tabs{display:flex;background:var(--surface);border-top:1px solid var(--line);padding:6px calc(8px + env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px))}
+.tabs[hidden]{display:none}
+.tabs button{flex:1;border:0;background:none;padding:8px 2px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;color:var(--muted)}
+.tabs button b{font-family:var(--display);font-size:17px;line-height:1.3;white-space:nowrap}
+.tabs button[aria-current="page"]{color:var(--accent);background:var(--soft)}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;max-width:88%;text-align:center;z-index:5}
+.toast[hidden]{display:none}
+</style>
+<style>
+/* Pulido visual: banda índigo arriba, sol naciente en la tarjeta principal, botones con relieve y un color por entrenamiento */
+:root{--k1:#2b4a9b;--k2:#7a4fb3;--k3:#d4432c;--k4:#1b8556;--k5:#0f7f8c;--k6:#b7791f;--k7:#c2367a;--k8:#4a5fd0;--k9:#00897b}
+.top{background:linear-gradient(135deg,#223b85,#3d63c9);border-bottom:0}
+.top h1{color:#fff;letter-spacing:.01em}.top h1 span{color:#ffc9bf}
+.chip{background:rgba(255,255,255,.17);color:rgba(255,255,255,.86)}.chip b{color:#fff}.chip.racha b{color:#ffc9bf}
+.card{border-radius:20px;box-shadow:0 1px 2px rgba(20,30,60,.06),0 8px 20px rgba(20,30,60,.05)}
+.hero{position:relative;overflow:hidden;border:0;background:linear-gradient(135deg,#2b4a9b,#4d74dc);color:#fff}
+.hero::after{content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;background:rgba(255,120,95,.55);box-shadow:0 0 0 22px rgba(255,255,255,.08),0 0 0 44px rgba(255,255,255,.05)}
+.hero>*{position:relative;z-index:1}
+.hero .big{color:#fff}.hero h2{color:#fff}.hero .sub{color:rgba(255,255,255,.88)}
+.btn{box-shadow:0 4px 0 rgba(0,0,0,.25);border-radius:16px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+#practicar{background:#d4432c;color:#fff;box-shadow:0 5px 0 #9f2d1b;font-size:19px;padding:17px 16px}
+#practicar:active{box-shadow:0 1px 0 #9f2d1b;transform:translateY(4px)}
+.btn.sec{box-shadow:none}
+.btn.tr{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--line);box-shadow:0 3px 0 var(--line);padding:10px 12px;font-size:16px}
+.btn.tr:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.btn.tr .ic{grid-row:span 2;width:46px;height:46px;border-radius:13px;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:22px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.btn.tr small{opacity:1;color:var(--muted);font-size:13px}
+.bar{height:12px}
+.decks .btn.sec{background:var(--surface);border:1px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.tabs{box-shadow:0 -4px 14px rgba(20,30,60,.06)}
+.tabs button[aria-current="page"] b{color:var(--seal)}
+.logro.on{border-color:var(--seal);background:var(--badbg)}
+.op:active{transform:translateY(2px)}
+.preg .p[lang="ja"]{color:var(--accent)}
+.lecc{border-radius:18px;box-shadow:0 1px 2px rgba(20,30,60,.05)}
+.lecc[open]{border-color:var(--accent)}
+.fin{background:linear-gradient(180deg,var(--soft),var(--surface))}
+.cell{border-radius:14px}.cell.on{box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
+</style>
+<nav class="tabs" id="tabs" aria-label="Secciones">
+  <button type="button" data-tab="hoy" aria-current="page"><b>今日</b>Hoy</button>
+  <button type="button" data-tab="aprende"><b>学ぶ</b>Aprende</button>
+  <button type="button" data-tab="kana"><b>あ</b>Kana</button>
+  <button type="button" data-tab="kanji"><b>字</b>Kanji</button>
+  <button type="button" data-tab="clase"><b>先生</b>Clase</button>
+</nav>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="firebase-app-compat.js"></script>
+<script src="firebase-auth-compat.js"></script>
+<script src="firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+"use strict";
+/* ---------- Datos fijos ---------- */
+var ROWS=[
+["a","あいうえお","アイウエオ","a i u e o"],["ka","かきくけこ","カキクケコ","ka ki ku ke ko"],
+["sa","さしすせそ","サシスセソ","sa shi su se so"],["ta","たちつてと","タチツテト","ta chi tsu te to"],
+["na","なにぬねの","ナニヌネノ","na ni nu ne no"],["ha","はひふへほ","ハヒフヘホ","ha hi fu he ho"],
+["ma","まみむめも","マミムメモ","ma mi mu me mo"],["ya","やゆよ","ヤユヨ","ya yu yo"],
+["ra","らりるれろ","ラリルレロ","ra ri ru re ro"],["wa","わをん","ワヲン","wa wo n"],
+["ga","がぎぐげご","ガギグゲゴ","ga gi gu ge go"],["za","ざじずぜぞ","ザジズゼゾ","za ji zu ze zo"],
+["da","だぢづでど","ダヂヅデド","da ji(di) zu(du) de do"],["ba","ばびぶべぼ","バビブベボ","ba bi bu be bo"],
+["pa","ぱぴぷぺぽ","パピプペポ","pa pi pu pe po"]];
+var KANA={hiragana:{},katakana:{}};
+ROWS.forEach(function(r){var ro=r[3].split(" ");Array.from(r[1]).forEach(function(c,i){KANA.hiragana[c]=ro[i];});Array.from(r[2]).forEach(function(c,i){KANA.katakana[c]=ro[i];});});
+var KANJI_SRC="一|uno|いち;二|dos|に;三|tres|さん;四|cuatro|よん;五|cinco|ご;六|seis|ろく;七|siete|なな;八|ocho|はち;九|nueve|きゅう;十|diez|じゅう;百|cien|ひゃく;千|mil|せん;万|diez mil|まん;円|yen|えん;日|día, sol|ひ・にち;月|mes, luna|つき・げつ;火|fuego|ひ・か;水|agua|みず・すい;木|árbol|き・もく;金|oro, dinero|かね・きん;土|tierra|つち・ど;年|año|とし・ねん;時|hora|とき・じ;分|minuto, parte|ふん・ぶん;今|ahora|いま;午|mediodía|ご;前|antes, delante|まえ;後|después, detrás|あと・ご;半|mitad|はん;週|semana|しゅう;毎|cada|まい;何|qué|なに;人|persona|ひと・じん;男|hombre|おとこ;女|mujer|おんな;子|niño|こ;父|padre|ちち;母|madre|はは;友|amigo|とも;先|previo, antes|せん;生|vida, nacer|せい;学|estudiar|がく;校|escuela|こう;本|libro, origen|ほん;語|idioma|ご;名|nombre|な;上|arriba|うえ;下|abajo|した;中|dentro, medio|なか;外|fuera|そと;右|derecha|みぎ;左|izquierda|ひだり;北|norte|きた;南|sur|みなみ;東|este|ひがし;西|oeste|にし;山|montaña|やま;川|río|かわ;天|cielo (celestial)|てん;気|espíritu, aire|き;雨|lluvia|あめ;空|cielo, vacío|そら;花|flor|はな;大|grande|おおきい;小|pequeño|ちいさい;高|alto, caro|たかい;安|barato|やすい;新|nuevo|あたらしい;古|viejo|ふるい;長|largo|ながい;白|blanco|しろ;多|mucho|おおい;少|poco|すくない;行|ir|いく;来|venir|くる;見|ver|みる;聞|oír, preguntar|きく;読|leer|よむ;書|escribir|かく;話|hablar|はなす;食|comer|たべる;飲|beber|のむ;買|comprar|かう;出|salir|でる;入|entrar|はいる;休|descansar|やすむ;立|estar de pie|たつ;言|decir|いう;会|encontrarse|あう;国|país|くに;店|tienda|みせ;駅|estación|えき;電|electricidad|でん;車|coche|くるま;道|camino|みち;社|empresa|しゃ;間|entre, intervalo|あいだ;口|boca|くち;目|ojo|め;耳|oreja|みみ;手|mano|て;足|pie, pierna|あし;魚|pez|さかな";
+var KANJI={},KANJI_ORD=[];
+KANJI_SRC.split(";").forEach(function(s){var p=s.split("|");KANJI[p[0]]={m:p[1],y:p[2]};KANJI_ORD.push(p[0]);});
+var TOTAL={hiragana:71,katakana:71,kanji:KANJI_ORD.length,vocab:800};
+var IV=[0,1,2,4,8,16];
+
+/* ---------- Estado ---------- */
+var S={hiragana:{},katakana:{},kanji:{},stats:{xp:0,streak:0,last:0,dayXp:0,day:0},vocab:{},notes:{},packs:{}};
+/* Lo que Javi va dando en clase. Cada tanda nueva se añade aquí y se carga una sola vez. */
+var PACKS=[{"id": "clase-1", "kanji": ["日", "本", "語", "人"], "vocab": [{"id": "c1v01", "jp": "にほん", "lec": "nihon", "es": "Japón (日本)", "clase": "Clase 1 · Japón y pronombres"}, {"id": "c1v02", "jp": "にほんご", "lec": "nihongo", "es": "japonés, el idioma (日本語)", "clase": "Clase 1 · Japón y pronombres"}, {"id": "c1v03", "jp": "にほんじん", "lec": "nihonjin", "es": "japonés/japonesa, la persona (日本人)", "clase": "Clase 1 · Japón y pronombres"}, {"id": "c1v04", "jp": "はい", "lec": "hai", "es": "sí", "clase": "Clase 1 · Saludos"}, {"id": "c1v05", "jp": "いいえ", "lec": "iie", "es": "no", "clase": "Clase 1 · Saludos"}, {"id": "c1v06", "jp": "おはようございます", "lec": "ohayou gozaimasu", "es": "buenos días", "clase": "Clase 1 · Saludos"}, {"id": "c1v07", "jp": "こんにちは", "lec": "konnichiwa", "es": "buenas tardes, hola", "clase": "Clase 1 · Saludos"}, {"id": "c1v08", "jp": "こんばんは", "lec": "konbanwa", "es": "buenas noches (saludo)", "clase": "Clase 1 · Saludos"}, {"id": "c1v09", "jp": "おやすみなさい", "lec": "oyasuminasai", "es": "buenas noches (al irse a dormir)", "clase": "Clase 1 · Saludos"}, {"id": "c1v10", "jp": "さようなら", "lec": "sayounara", "es": "adiós", "clase": "Clase 1 · Saludos"}, {"id": "c1v11", "jp": "またね", "lec": "matane", "es": "hasta luego", "clase": "Clase 1 · Saludos"}, {"id": "c1v12", "jp": "ありがとうございます", "lec": "arigatou gozaimasu", "es": "gracias", "clase": "Clase 1 · Saludos"}, {"id": "c1v13", "jp": "ありがとうございました", "lec": "arigatou gozaimashita", "es": "gracias (por algo ya pasado)", "clase": "Clase 1 · Saludos"}, {"id": "c1v14", "jp": "どういたしまして", "lec": "douitashimashite", "es": "de nada", "clase": "Clase 1 · Saludos"}, {"id": "c1v15", "jp": "こちらこそ", "lec": "kochirakoso", "es": "igualmente, gracias a ti", "clase": "Clase 1 · Saludos"}, {"id": "c1v16", "jp": "ただいま", "lec": "tadaima", "es": "ya volví (al llegar a casa)", "clase": "Clase 1 · Saludos"}, {"id": "c1v17", "jp": "おかえりなさい", "lec": "okaerinasai", "es": "bienvenido a casa (al que vuelve)", "clase": "Clase 1 · Saludos"}, {"id": "c1v18", "jp": "いってきます", "lec": "ittekimasu", "es": "me voy y luego vuelvo", "clase": "Clase 1 · Saludos"}, {"id": "c1v19", "jp": "いってらっしゃい", "lec": "itterasshai", "es": "ten cuidado, hasta luego (al que se va)", "clase": "Clase 1 · Saludos"}, {"id": "c1v20", "jp": "いただきます", "lec": "itadakimasu", "es": "agradecimiento antes de comer", "clase": "Clase 1 · Saludos"}, {"id": "c1v21", "jp": "ごちそうさまでした", "lec": "gochisousama deshita", "es": "gracias por la comida (después de comer)", "clase": "Clase 1 · Saludos"}, {"id": "c1v22", "jp": "ごめんなさい", "lec": "gomennasai", "es": "perdón (más informal)", "clase": "Clase 1 · Saludos"}, {"id": "c1v23", "jp": "すみません", "lec": "sumimasen", "es": "perdón, disculpe (más formal)", "clase": "Clase 1 · Saludos"}, {"id": "c1v24", "jp": "おねがいします", "lec": "onegaishimasu", "es": "por favor (al pedir algo o llamar a alguien)", "clase": "Clase 1 · Saludos"}, {"id": "c1v25", "jp": "わかりましたか", "lec": "wakarimashita ka", "es": "¿entendiste?", "clase": "Clase 1 · Saludos"}, {"id": "c1v26", "jp": "はい、わかりました", "lec": "hai, wakarimashita", "es": "sí, entendí", "clase": "Clase 1 · Saludos"}, {"id": "c1v27", "jp": "いいえ、わかりません", "lec": "iie, wakarimasen", "es": "no, no entiendo", "clase": "Clase 1 · Saludos"}, {"id": "c1v28", "jp": "げんきですか", "lec": "genki desu ka", "es": "¿estás bien?", "clase": "Clase 1 · Saludos"}, {"id": "c1v29", "jp": "はい、げんきです", "lec": "hai, genki desu", "es": "sí, estoy bien", "clase": "Clase 1 · Saludos"}, {"id": "c1v30", "jp": "いいえ、げんきじゃないです", "lec": "iie, genki janai desu", "es": "no, no estoy bien", "clase": "Clase 1 · Saludos"}, {"id": "c1v31", "jp": "わたし", "lec": "watashi", "es": "yo", "clase": "Clase 1 · Japón y pronombres"}, {"id": "c1v32", "jp": "ぼく", "lec": "boku", "es": "yo (lo dicen los chicos)", "clase": "Clase 1 · Japón y pronombres"}, {"id": "c1v33", "jp": "あなた", "lec": "anata", "es": "tú", "clase": "Clase 1 · Japón y pronombres"}, {"id": "c1v34", "jp": "かれ", "lec": "kare", "es": "él", "clase": "Clase 1 · Japón y pronombres"}, {"id": "c1v35", "jp": "かのじょ", "lec": "kanojo", "es": "ella", "clase": "Clase 1 · Japón y pronombres"}, {"id": "c1v36", "jp": "わたしたち", "lec": "watashitachi", "es": "nosotros", "clase": "Clase 1 · Japón y pronombres"}, {"id": "c1v37", "jp": "あなたたち", "lec": "anatatachi", "es": "ustedes, vosotros", "clase": "Clase 1 · Japón y pronombres"}, {"id": "c1v38", "jp": "かれら", "lec": "karera", "es": "ellos", "clase": "Clase 1 · Japón y pronombres"}, {"id": "c1v39", "jp": "かのじょたち", "lec": "kanojotachi", "es": "ellas", "clase": "Clase 1 · Japón y pronombres"}, {"id": "c1v40", "jp": "おじいさん", "lec": "ojiisan", "es": "abuelo", "clase": "Clase 1 · Familia"}, {"id": "c1v41", "jp": "おばあさん", "lec": "obaasan", "es": "abuela", "clase": "Clase 1 · Familia"}, {"id": "c1v42", "jp": "おとうさん", "lec": "otousan", "es": "papá", "clase": "Clase 1 · Familia"}, {"id": "c1v43", "jp": "おかあさん", "lec": "okaasan", "es": "mamá", "clase": "Clase 1 · Familia"}, {"id": "c1v44", "jp": "むすこ", "lec": "musuko", "es": "hijo", "clase": "Clase 1 · Familia"}, {"id": "c1v45", "jp": "むすめ", "lec": "musume", "es": "hija", "clase": "Clase 1 · Familia"}, {"id": "c1v46", "jp": "おにいさん", "lec": "oniisan", "es": "hermano mayor", "clase": "Clase 1 · Familia"}, {"id": "c1v47", "jp": "おねえさん", "lec": "oneesan", "es": "hermana mayor", "clase": "Clase 1 · Familia"}, {"id": "c1v48", "jp": "おとうと", "lec": "otouto", "es": "hermano menor", "clase": "Clase 1 · Familia"}, {"id": "c1v49", "jp": "いもうと", "lec": "imouto", "es": "hermana menor", "clase": "Clase 1 · Familia"}, {"id": "c1v50", "jp": "おじさん", "lec": "ojisan", "es": "tío", "clase": "Clase 1 · Familia"}, {"id": "c1v51", "jp": "おばさん", "lec": "obasan", "es": "tía", "clase": "Clase 1 · Familia"}, {"id": "c1v52", "jp": "いとこ", "lec": "itoko", "es": "primo, prima", "clase": "Clase 1 · Familia"}, {"id": "c1v53", "jp": "ともだち", "lec": "tomodachi", "es": "amigo", "clase": "Clase 1 · Familia"}, {"id": "c1v54", "jp": "ペット", "lec": "petto", "es": "mascota", "clase": "Clase 1 · Familia"}, {"id": "c1v55", "jp": "かぞく", "lec": "kazoku", "es": "familia", "clase": "Clase 1 · Familia"}], "notes": [{"id": "c1n1", "texto": "País + ご (go) = el idioma; país + じん (jin) = la persona.\nにほん → にほんご (japonés, idioma) → にほんじん (japonés, persona).\nNo hay género: la misma palabra vale para él y para ella.", "fecha": "Clase 1"}, {"id": "c1n2", "texto": "Orden de la frase: sujeto + は (se escribe ha, se lee wa) + sustantivo + terminación.\nです (desu) = afirmación. じゃないです (janai desu) = negación; también じゃありません y ではありません.\nか (ka) al final convierte la frase en pregunta.", "fecha": "Clase 1"}, {"id": "c1n3", "texto": "Ejemplos:\nぼくは マリオ です。 Yo soy Mario.\nかのじょは マリア じゃないです。 Ella no es María.\nあなたは なおきさん ですか。 ¿Tú eres el Sr. Naoki?\nいいえ、ぼくは なおき じゃないです。ぼくは ゆうた です。 No, yo no soy Naoki. Yo soy Yuta.", "fecha": "Clase 1"}, {"id": "c1n4", "texto": "Los dos ejercicios que quedaban sin resolver:\n¿Ustedes son japoneses? → あなたたちは にほんじん ですか。 (anatatachi wa nihonjin desu ka)\n¡Sí! Nosotras somos japonesas. → はい、わたしたちは にほんじん です。 (hai, watashitachi wa nihonjin desu)", "fecha": "Clase 1"}, {"id": "c1n5", "texto": "Ojo con las vocales largas, cambian el significado:\nおじいさん (ojiisan) abuelo / おじさん (ojisan) tío.\nおばあさん (obaasan) abuela / おばさん (obasan) tía.", "fecha": "Clase 1"}]},{"id": "paises-1", "vocab": [{"id": "p1v01", "jp": "スペインじん", "lec": "supeinjin", "es": "español/a (persona)", "clase": "Ficha de pronombres · Nacionalidades"}, {"id": "p1v02", "jp": "アメリカじん", "lec": "amerikajin", "es": "americano/a (persona)", "clase": "Ficha de pronombres · Nacionalidades"}, {"id": "p1v03", "jp": "かんこくじん", "lec": "kankokujin", "es": "coreano/a (persona) · 韓国", "clase": "Ficha de pronombres · Nacionalidades"}, {"id": "p1v04", "jp": "ちゅうごくじん", "lec": "chuugokujin", "es": "chino/a (persona) · 中国", "clase": "Ficha de pronombres · Nacionalidades"}, {"id": "p1v05", "jp": "フランスじん", "lec": "furansujin", "es": "francés/francesa (persona)", "clase": "Ficha de pronombres · Nacionalidades"}, {"id": "p1v06", "jp": "ドイツじん", "lec": "doitsujin", "es": "alemán/alemana (persona)", "clase": "Ficha de pronombres · Nacionalidades"}, {"id": "p1v07", "jp": "イギリスじん", "lec": "igirisujin", "es": "inglés/inglesa (persona)", "clase": "Ficha de pronombres · Nacionalidades"}, {"id": "p1v08", "jp": "ロシアじん", "lec": "roshiajin", "es": "ruso/a (persona)", "clase": "Ficha de pronombres · Nacionalidades"}, {"id": "p1v09", "jp": "メキシコじん", "lec": "mekishikojin", "es": "mexicano/a (persona)", "clase": "Ficha de pronombres · Nacionalidades"}, {"id": "p1v10", "jp": "ブラジルじん", "lec": "burajirujin", "es": "brasileño/a (persona)", "clase": "Ficha de pronombres · Nacionalidades"}]},{"id": "clase-1b", "vocab": [{"id": "c1w01", "jp": "にほんごコース", "lec": "nihongo koosu", "es": "curso de japonés (日本語コース)", "clase": "Clase 1 · Japón y pronombres"}, {"id": "c1w02", "jp": "げんき", "lec": "genki", "es": "energía; estar bien", "clase": "Clase 1 · Saludos"}, {"id": "c1w03", "jp": "です", "lec": "desu", "es": "es, soy (afirmación)", "clase": "Clase 1 · Gramática"}, {"id": "c1w04", "jp": "か", "lec": "ka", "es": "partícula de pregunta (al final de la frase)", "clase": "Clase 1 · Gramática"}, {"id": "c1w05", "jp": "は", "lec": "wa", "es": "partícula «wa»: va detrás del sujeto", "clase": "Clase 1 · Gramática"}, {"id": "c1w06", "jp": "じゃないです", "lec": "janai desu", "es": "no es (negativo)", "clase": "Clase 1 · Gramática"}, {"id": "c1w07", "jp": "じゃありません", "lec": "ja arimasen", "es": "no es (negativo, otra forma)", "clase": "Clase 1 · Gramática"}, {"id": "c1w08", "jp": "ではありません", "lec": "dewa arimasen", "es": "no es (negativo, la más formal)", "clase": "Clase 1 · Gramática"}, {"id": "c1w09", "jp": "かれたち", "lec": "karetachi", "es": "ellos (otra forma: kare + tachi)", "clase": "Clase 1 · Japón y pronombres"}]},{"id": "clase-2", "vocab": [{"id": "c2v01", "jp": "にく", "lec": "niku", "es": "carne", "clase": "Clase 2 · Comida 1"}, {"id": "c2v02", "jp": "とりにく", "lec": "toriniku", "es": "pollo (carne)", "clase": "Clase 2 · Comida 1"}, {"id": "c2v03", "jp": "ぶたにく", "lec": "butaniku", "es": "carne de cerdo", "clase": "Clase 2 · Comida 1"}, {"id": "c2v04", "jp": "さかな", "lec": "sakana", "es": "pescado", "clase": "Clase 2 · Comida 1"}, {"id": "c2v05", "jp": "こめ", "lec": "kome", "es": "arroz (en grano)", "clase": "Clase 2 · Comida 1"}, {"id": "c2v06", "jp": "ごはん", "lec": "gohan", "es": "arroz (cocido), comida", "clase": "Clase 2 · Comida 1"}, {"id": "c2v07", "jp": "スープ", "lec": "suupu", "es": "sopa", "clase": "Clase 2 · Comida 1"}, {"id": "c2v08", "jp": "フォーク", "lec": "fooku", "es": "tenedor", "clase": "Clase 2 · Comida 1"}, {"id": "c2v09", "jp": "ナイフ", "lec": "naifu", "es": "cuchillo", "clase": "Clase 2 · Comida 1"}, {"id": "c2v10", "jp": "スプーン", "lec": "supuun", "es": "cuchara", "clase": "Clase 2 · Comida 1"}, {"id": "c2v11", "jp": "おさら", "lec": "osara", "es": "plato", "clase": "Clase 2 · Comida 1"}, {"id": "c2v12", "jp": "おはし", "lec": "ohashi", "es": "palillos", "clase": "Clase 2 · Comida 2"}, {"id": "c2v13", "jp": "やさい", "lec": "yasai", "es": "verdura", "clase": "Clase 2 · Comida 2"}, {"id": "c2v14", "jp": "くだもの", "lec": "kudamono", "es": "fruta", "clase": "Clase 2 · Comida 2"}, {"id": "c2v15", "jp": "デザート", "lec": "dezaato", "es": "postre", "clase": "Clase 2 · Comida 2"}, {"id": "c2v16", "jp": "メニュー", "lec": "menyuu", "es": "menú", "clase": "Clase 2 · Comida 2"}, {"id": "c2v17", "jp": "のみもの", "lec": "nomimono", "es": "bebida", "clase": "Clase 2 · Comida 2"}, {"id": "c2v18", "jp": "みず", "lec": "mizu", "es": "agua", "clase": "Clase 2 · Comida 2"}, {"id": "c2v19", "jp": "おちゃ", "lec": "ocha", "es": "té", "clase": "Clase 2 · Comida 2"}, {"id": "c2v20", "jp": "コーヒー", "lec": "koohii", "es": "café", "clase": "Clase 2 · Comida 2"}, {"id": "c2v21", "jp": "ジュース", "lec": "juusu", "es": "zumo", "clase": "Clase 2 · Comida 2"}, {"id": "c2v22", "jp": "ビール", "lec": "biiru", "es": "cerveza", "clase": "Clase 2 · Comida 3"}, {"id": "c2v23", "jp": "しお", "lec": "shio", "es": "sal", "clase": "Clase 2 · Comida 3"}, {"id": "c2v24", "jp": "こしょう", "lec": "koshou", "es": "pimienta", "clase": "Clase 2 · Comida 3"}, {"id": "c2v25", "jp": "さとう", "lec": "satou", "es": "azúcar", "clase": "Clase 2 · Comida 3"}, {"id": "c2v26", "jp": "あぶら", "lec": "abura", "es": "aceite", "clase": "Clase 2 · Comida 3"}, {"id": "c2v27", "jp": "す", "lec": "su", "es": "vinagre", "clase": "Clase 2 · Comida 3"}, {"id": "c2v28", "jp": "しょうゆ", "lec": "shouyu", "es": "salsa de soja", "clase": "Clase 2 · Comida 3"}, {"id": "c2v29", "jp": "ちゅうもん", "lec": "chuumon", "es": "pedido", "clase": "Clase 2 · Comida 3"}, {"id": "c2v30", "jp": "おかいけい", "lec": "okaikei", "es": "la cuenta", "clase": "Clase 2 · Comida 3"}, {"id": "c2v31", "jp": "コップ", "lec": "koppu", "es": "vaso", "clase": "Clase 2 · Comida 3"}, {"id": "c2v32", "jp": "ナプキン", "lec": "napukin", "es": "servilleta", "clase": "Clase 2 · Comida 3"}, {"id": "c2v33", "jp": "テーブル", "lec": "teeburu", "es": "mesa", "clase": "Clase 2 · Comida 3"}, {"id": "c2v34", "jp": "つくえ", "lec": "tsukue", "es": "mesa, escritorio", "clase": "Clase 2 · Comida 3"}, {"id": "c2v35", "jp": "いす", "lec": "isu", "es": "silla", "clase": "Clase 2 · Comida 3"}, {"id": "c2x01", "jp": "ほん", "lec": "hon", "es": "libro", "clase": "Clase 2 · Ficha は・と・の"}, {"id": "c2x02", "jp": "ねこ", "lec": "neko", "es": "gato", "clase": "Clase 2 · Ficha は・と・の"}, {"id": "c2x03", "jp": "いぬ", "lec": "inu", "es": "perro", "clase": "Clase 2 · Ficha は・と・の"}, {"id": "c2x04", "jp": "くるま", "lec": "kuruma", "es": "coche", "clase": "Clase 2 · Ficha は・と・の"}, {"id": "c2x05", "jp": "せんせい", "lec": "sensei", "es": "profesor", "clase": "Clase 2 · Ficha は・と・の"}, {"id": "c2x06", "jp": "かばん", "lec": "kaban", "es": "mochila, bolso", "clase": "Clase 2 · Ficha は・と・の"}, {"id": "c2x07", "jp": "りんご", "lec": "ringo", "es": "manzana", "clase": "Clase 2 · Ficha は・と・の"}, {"id": "c2x08", "jp": "おじ", "lec": "oji", "es": "mi tío (forma corta)", "clase": "Clase 2 · Ficha は・と・の"}, {"id": "c2x09", "jp": "かさ", "lec": "kasa", "es": "paraguas", "clase": "Clase 2 · Ficha は・と・の"}, {"id": "c2x10", "jp": "くつ", "lec": "kutsu", "es": "zapatos", "clase": "Clase 2 · Ficha は・と・の"}, {"id": "c2x11", "jp": "あに", "lec": "ani", "es": "mi hermano mayor (forma corta)", "clase": "Clase 2 · Ficha は・と・の"}, {"id": "c2x12", "jp": "ぺん", "lec": "pen", "es": "bolígrafo, pluma", "clase": "Clase 2 · Ficha は・と・の"}, {"id": "c2x13", "jp": "じてんしゃ", "lec": "jitensha", "es": "bicicleta", "clase": "Clase 2 · Ficha は・と・の"}]}];
+function applyPacks(){var ch=false,t=today();if(!S.packs||typeof S.packs!=="object")S.packs={};
+  PACKS.forEach(function(p){if(S.packs[p.id])return;
+    (p.kanji||[]).forEach(function(k){if(KANJI[k]&&!S.kanji[k])S.kanji[k]={b:0,d:t};});
+    (p.vocab||[]).forEach(function(v,i){if(!S.vocab[v.id])S.vocab[v.id]={jp:v.jp,lec:v.lec,es:v.es,clase:v.clase,b:0,d:t,t:Date.now()-i};});
+    (p.notes||[]).forEach(function(n,i){if(!S.notes[n.id])S.notes[n.id]={texto:n.texto,fecha:n.fecha,t:Date.now()-i};});
+    S.packs[p.id]=1;ch=true;});
+  if(ch)saveLocal();}
+var DOCS=["hiragana","katakana","kanji","stats","packs"];
+var ready={},dirty={},timers={},chain={},db=null,mode="loading",script="hiragana",tab="hoy",Q=null;
+var LS="nihongo-n5-v1";
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function today(){var d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/864e5);}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function canEdit(){if(mode==="local")return true;if(mode!=="db")return false;return DOCS.every(function(n){return ready[n];})&&ready.vocab&&ready.notes;}
+var toastT;function toast(m){var t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true;},2600);}
+function guard(){if(canEdit())return true;toast(navigator.onLine===false?"Conéctate a internet una vez para descargar tu progreso":"Todavía estoy cargando tu progreso");return false;}
+
+/* ---------- Guardado ---------- */
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+function saveErr(e){toast(e&&e.code==="quota_exceeded"?"No queda espacio para guardar más":"No se pudo guardar. Revisa la conexión");}
+function saveDoc(name){
+  if(mode==="local"){saveLocal();return;}
+  if(!db||!ready[name])return;
+  dirty[name]=(dirty[name]||0)+1;var mine=dirty[name];
+  clearTimeout(timers[name]);
+  timers[name]=setTimeout(function(){
+    var body=name==="stats"?clone(S.stats):{items:clone(S[name])};
+    if(dirty[name]===mine)dirty[name]=0;
+    try{db.doc("progress/"+name).set(body).catch(saveErr);}catch(e){saveErr(e);}
+    saveLocal();
+  },400);
+}
+function saveItem(col,id){
+  if(mode==="local"){saveLocal();return;}
+  if(!db)return;
+  var store=col==="vocab"?S.vocab:S.notes,key=col+"/"+id;
+  dirty[key]=(dirty[key]||0)+1;var mine=dirty[key];
+  clearTimeout(timers[key]);
+  timers[key]=setTimeout(function(){
+    var body=store[id]?clone(store[id]):null;
+    if(dirty[key]===mine)dirty[key]=0;
+    try{var ref=db.doc((col==="vocab"?"vocab/":"apuntes/")+id);(body?ref.set(body):ref.delete()).catch(saveErr);}catch(e){saveErr(e);}
+    saveLocal();
+  },300);
+}
+function newId(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+
+/* ---------- Pintado ---------- */
+function count(o){var n=0;for(var k in o)n++;return n;}
+function dueCount(){var t=today(),n=0;["hiragana","katakana","kanji","vocab"].forEach(function(d){var o=S[d];for(var k in o)if((o[k].d||0)<=t)n++;});return n;}
+function renderTop(){
+  var st=S.stats,t=today();
+  $("racha").textContent=(st.last>=t-1)?(st.streak||0):0;
+  $("xp").textContent=st.xp||0;
+}
+function renderHoy(){
+  var n=dueCount(),tot=count(S.hiragana)+count(S.katakana)+count(S.kanji)+count(S.vocab);
+  $("pendientes").textContent=n;
+  $("pendientes-sub").textContent=tot===0?"Marca en Kana lo que ya sabes y empieza a practicar.":(n===0?"Todo al día. Puedes practicar igualmente para reforzar.":"Entre letras, kanji y palabras que ya has aprendido.");
+  $("practicar").textContent=tot===0?"Marcar mis primeras letras":"Practicar 10 preguntas";
+  var dx=S.stats.day===today()?(S.stats.dayXp||0):0;
+  $("meta-bar").style.width=Math.min(100,dx*2)+"%";$("meta-txt").textContent=dx;
+  var h="";[["hiragana","Hiragana"],["katakana","Katakana"],["kanji","Kanji"],["vocab","Vocabulario"]].forEach(function(d){
+    var c=count(S[d[0]]),T=TOTAL[d[0]];
+    h+="<span>"+d[1]+"</span><div class=\"bar\"><i style=\"width:"+Math.min(100,c/T*100)+"%\"></i></div><span class=\"num\">"+c+" / "+T+"</span>";
+  });
+  $("prog").innerHTML=h;
+  document.querySelectorAll("[data-deck]").forEach(function(b){b.disabled=count(S[b.dataset.deck])===0;});
+  renderJuego();renderRuta();
+}
+function cellHtml(c,sub,it,extra){
+  return "<button type=\"button\" class=\"cell"+(it?" on":"")+"\" data-c=\""+esc(c)+"\" aria-pressed=\""+(it?"true":"false")+"\"><span class=\"ch\" lang=\"ja\">"+esc(c)+"</span><span class=\"ro\">"+esc(sub)+"</span>"+(extra||"")+(it?"<i style=\"width:"+((it.b||0)/5*100)+"%\"></i>":"")+"</button>";
+}
+function renderKana(){
+  var deck=S[script],h="",idx=script==="hiragana"?1:2;
+  ROWS.forEach(function(r,ri){
+    if(ri===10)h+="<p class=\"sep\">Con marcas (dakuten y handakuten)</p>";
+    var chars=Array.from(r[idx]),all=chars.every(function(c){return deck[c];});
+    h+="<div class=\"fila\"><button type=\"button\" class=\"filabtn"+(all?" on":"")+"\" data-row=\""+ri+"\" aria-label=\"Fila "+r[0]+" entera\">"+r[0]+"</button>";
+    chars.forEach(function(c){h+=cellHtml(c,KANA[script][c],deck[c]);});
+    h+="</div>";
+  });
+  $("kana-grid").innerHTML=h;
+  document.querySelectorAll("[data-script]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.script===script?"true":"false");});
+}
+function renderKanji(){
+  var h="";KANJI_ORD.forEach(function(c){h+=cellHtml(c,KANJI[c].m,S.kanji[c],"<span class=\"ro\" lang=\"ja\">"+esc(KANJI[c].y)+"</span>");});
+  $("kanji-grid").innerHTML=h;
+  $("kanji-cuenta").textContent="Llevas "+count(S.kanji)+" de "+KANJI_ORD.length+".";
+}
+function renderClase(){
+  var ids=Object.keys(S.vocab).sort(function(a,b){var p=/^(c1|p1)/.test(a),q=/^(c1|p1)/.test(b);if(p!==q)return p?1:-1;return p?(a<b?-1:1):(S.vocab[b].t||0)-(S.vocab[a].t||0);});
+  $("vocab-cuenta").textContent=ids.length?"("+ids.length+")":"";
+  var h="",grupos={},orden=[];
+  ids.forEach(function(id){var g=S.vocab[id].clase||"Sin clase";if(!grupos[g]){grupos[g]=[];orden.push(g);}grupos[g].push(id);});
+  orden.forEach(function(g){h+="<p class=\"sep\">"+esc(g)+" ("+grupos[g].length+")</p>";grupos[g].forEach(function(id){h+=vocabRow(S.vocab[id],id,true);});});
+  $("vocab-lista").innerHTML=h||"<p class=\"sub\">Todavía no hay palabras. Añade las de tu última clase y entrarán en el repaso de hoy.</p>";
+  var nids=Object.keys(S.notes).sort(function(a,b){return (S.notes[b].t||0)-(S.notes[a].t||0);});
+  h="";nids.forEach(function(id){var n=S.notes[id];
+    h+="<div class=\"item\"><div class=\"txt nota\">"+esc(n.texto)+"<small>"+esc(n.fecha||"")+"</small></div><button type=\"button\" class=\"quitar\" data-deln=\""+esc(id)+"\">Quitar</button></div>";});
+  $("notas-lista").innerHTML=h;
+}
+function refresh(){
+  renderTop();
+  if(Q)return;
+  renderHoy();renderKana();renderKanji();renderClase();
+}
+function go(t){
+  tab=t;
+  ["hoy","aprende","kana","kanji","clase","quiz"].forEach(function(v){$("v-"+v).hidden=v!==t;});
+  $("tabs").hidden=t==="quiz";
+  document.querySelectorAll("[data-tab]").forEach(function(b){if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+  document.querySelector("main").scrollTop=0;
+}
+
+/* ---------- Marcar lo aprendido ---------- */
+function toggle(deck,c){
+  if(tapMode==="oir"){speak(deck==="kanji"?KANJI[c].y.split("・")[0]:c);return;}
+  if(!guard())return;
+  if(S[deck][c])delete S[deck][c];else S[deck][c]={b:0,d:today()};
+  saveDoc(deck);refresh();
+}
+$("kana-grid").addEventListener("click",function(e){
+  var cell=e.target.closest(".cell"),row=e.target.closest(".filabtn");
+  if(cell)toggle(script,cell.dataset.c);
+  else if(row){
+    if(tapMode==="oir"){speak(Array.from(ROWS[+row.dataset.row][script==="hiragana"?1:2]).join("、"));return;}
+    if(!guard())return;
+    var chars=Array.from(ROWS[+row.dataset.row][script==="hiragana"?1:2]),deck=S[script];
+    var all=chars.every(function(c){return deck[c];});
+    chars.forEach(function(c){if(all)delete deck[c];else if(!deck[c])deck[c]={b:0,d:today()};});
+    saveDoc(script);refresh();
+  }
+});
+$("kanji-grid").addEventListener("click",function(e){var cell=e.target.closest(".cell");if(cell)toggle("kanji",cell.dataset.c);});
+document.querySelectorAll("[data-script]").forEach(function(b){b.addEventListener("click",function(){script=b.dataset.script;renderKana();});});
+document.querySelectorAll("[data-tab]").forEach(function(b){b.addEventListener("click",function(){go(b.dataset.tab);});});
+
+/* ---------- Clase: vocabulario y apuntes ---------- */
+function fechaCorta(){return new Date().toLocaleDateString("es-ES",{day:"numeric",month:"short"});}
+$("f-vocab").addEventListener("submit",function(e){
+  e.preventDefault();if(!guard())return;
+  var jp=$("in-jp").value.trim(),es=$("in-es").value.trim();if(!jp||!es)return;
+  var id=newId("v");
+  S.vocab[id]={jp:jp,lec:$("in-lec").value.trim(),es:es,clase:$("in-clase").value.trim()||("Clase del "+fechaCorta()),b:0,d:today(),t:Date.now()};
+  saveItem("vocab",id);
+  $("in-jp").value="";$("in-lec").value="";$("in-es").value="";$("in-jp").focus();
+  renderClase();renderHoy();toast("Añadida. Entra en el repaso de hoy");
+});
+$("f-nota").addEventListener("submit",function(e){
+  e.preventDefault();if(!guard())return;
+  var tx=$("in-nota").value.trim();if(!tx)return;
+  var id=newId("n");S.notes[id]={texto:tx,fecha:fechaCorta(),t:Date.now()};
+  saveItem("notes",id);$("in-nota").value="";renderClase();
+});
+$("vocab-lista").addEventListener("click",function(e){var b=e.target.closest("[data-delv]");if(!b||!guard())return;delete S.vocab[b.dataset.delv];saveItem("vocab",b.dataset.delv);renderClase();renderHoy();});
+$("notas-lista").addEventListener("click",function(e){var b=e.target.closest("[data-deln]");if(!b||!guard())return;delete S.notes[b.dataset.deln];saveItem("notes",b.dataset.deln);renderClase();});
+
+/* ---------- Sesión de preguntas ---------- */
+function options(correct,pref,all){
+  var out=[],seen={};seen[correct]=1;
+  shuffle(pref).concat(shuffle(all)).forEach(function(v){if(out.length<3&&v&&!seen[v]){seen[v]=1;out.push(v);}});
+  out.push(correct);return shuffle(out);
+}
+function makeCard(x){
+  var c={deck:x.deck,key:x.key,due:x.due},rev=x.rev!==undefined?x.rev:Math.random()<0.4;
+  if(x.deck==="hiragana"||x.deck==="katakana"){
+    var map=KANA[x.deck],learned=Object.keys(S[x.deck]),allc=Object.keys(map);
+    if(!map[x.key])return null;
+    if(rev){c.et="¿Qué letra es?";c.p=map[x.key];c.pjp=false;c.ans=x.key;c.ojp=true;c.say=x.key;c.ops=options(x.key,learned.slice(),allc.slice());}
+    else{c.et="¿Cómo se lee?";c.p=x.key;c.pjp=true;c.ans=map[x.key];c.say=x.key;c.ops=options(map[x.key],learned.map(function(k){return map[k];}),allc.map(function(k){return map[k];}));}
+  }else if(x.deck==="kanji"){
+    var k=KANJI[x.key];if(!k)return null;var lk=Object.keys(S.kanji);
+    if(rev){c.et="¿Qué kanji significa esto?";c.p=k.m;c.pjp=false;c.ans=x.key;c.ojp=true;c.ops=options(x.key,lk.slice(),KANJI_ORD.slice());}
+    else{c.et="¿Qué significa?";c.p=x.key;c.pjp=true;c.ans=k.m;c.ops=options(k.m,lk.map(function(q){return KANJI[q].m;}),KANJI_ORD.map(function(q){return KANJI[q].m;}));}
+    c.extra="Lectura: "+k.y;c.say=k.y.split("・")[0];
+  }else{
+    var v=S.vocab[x.key];if(!v)return null;var ids=Object.keys(S.vocab);
+    if(rev){c.et="¿Cómo se dice en japonés?";c.p=v.es;c.pjp=false;c.ans=v.jp;c.ojp=true;c.osm=true;c.osub={};ids.forEach(function(i){c.osub[S.vocab[i].jp]=S.vocab[i].lec||"";});}
+    else{c.et="¿Qué significa?";c.p=v.jp;c.pjp=true;c.ans=v.es;c.sub=v.lec||"";}
+    if(ids.length>=4){var f=rev?"jp":"es";c.ops=options(c.ans,(x.pool||ids).map(function(i){return S.vocab[i][f];}),ids.map(function(i){return S.vocab[i][f];}));if(c.ops.length<4)c.ops=null;}
+    c.extra=v.lec?"Lectura: "+v.lec:"";c.say=v.jp;
+  }
+  return c;
+}
+function startSession(decks){
+  if(!guard())return;
+  var t=today(),all=[];
+  decks.forEach(function(d){var o=S[d];for(var k in o)all.push({deck:d,key:k,due:(o[k].d||0)<=t});});
+  if(!all.length){go("kana");toast("Marca primero las letras que ya te han enseñado");return;}
+  var due=shuffle(all.filter(function(x){return x.due;})),rest=shuffle(all.filter(function(x){return !x.due;}));
+  var cards=due.slice(0,10).concat(rest).slice(0,10).map(makeCard).filter(Boolean);
+  if(decks.length===4&&count(S.vocab)>=20){cards=cards.slice(0,5);cards.push(cardBuild(),cardSitu(),cardGram(),cardListen());var wp=wordPool(2);cards.push(wp.length>=1?cardSpell(pick(wp)):cardBuild());}
+  Q={cards:shuffle(cards),i:0,ok:0,n:cards.length,xp:0,restart:function(){startSession(decks);}};
+  go("quiz");renderCard();
+}
+function renderCard(){
+  var c=Q.cards[Q.i],pct=Math.round(Q.i/Q.cards.length*100);
+  var h="<div class=\"qtop\"><button type=\"button\" class=\"salir\" id=\"q-salir\">Salir</button><div class=\"bar\"><i style=\"width:"+pct+"%\"></i></div><span class=\"num sub\">"+(Q.i+1)+" / "+Q.cards.length+"</span><button type=\"button\" class=\"rob\" data-ro></button></div>";
+  setTimeout(pintaRo,0);
+  Q.locked=false;
+  if(c.type==="chuleta"){chuletaCard(c,h);return;}
+  if(c.type==="lista"){listaCard(c,h);return;}
+  if(c.type==="teach"){teachCard(c,h);return;}
+  if(c.type==="build"){buildCard(c,h);return;}
+  if(c.type==="type"){typeCard(c,h);$("q-in").focus();return;}
+  if(c.type==="trace"){traceCard(c,h);return;}
+  if(c.listen)h+=listenHead(c.et,c.say,c.p);else h+="<div class=\"preg\"><span class=\"et\">"+esc(c.et)+"</span><span class=\"p"+(c.pjp&&Array.from(c.p).length<=3?"":" txt")+"\""+(c.pjp?" lang=\"ja\"":"")+">"+esc(c.p)+"</span>"+(c.sub?"<span class=\"lec"+(c.sube?" es":"")+"\">"+esc(c.sub)+"</span>":"")+(c.say&&c.pjp&&c.et!=="¿Cómo se lee?"&&!/＿/.test(c.p)?oirBtn(c.say,"Escuchar"):"")+"</div>";
+  if(c.ops){h+="<div class=\"ops\">";c.ops.forEach(function(o,i){h+="<button type=\"button\" class=\"op"+(c.ojp?" jp":"")+(c.osm?" sm":"")+"\" data-op=\""+i+"\""+(c.ojp?" lang=\"ja\"":"")+">"+esc(o)+(c.osub&&c.osub[o]?"<small lang=\"es\">"+esc(c.osub[o])+"</small>":"")+"</button>";});h+="</div>";}
+  else h+="<button type=\"button\" class=\"btn\" id=\"q-ver\">Ver respuesta</button>";
+  h+="<div class=\"fb\" id=\"q-fb\" hidden></div>";
+  $("quiz").innerHTML=h;
+  if(c.listen)speak(c.say,true);
+}
+function grade(c,ok){
+  var t=today(),it=c.deck&&S[c.deck]&&S[c.deck][c.key];if(!it)return;
+  if(ok){if(it.w>0)it.w--;if(c.due){it.b=Math.min(5,(it.b||0)+1);it.d=t+IV[it.b];}}
+  else{it.b=1;it.d=t;it.w=(it.w||0)+1;}
+  if(c.deck==="vocab")saveItem("vocab",c.key);else saveDoc(c.deck);
+}
+function resolve(ok){
+  var c=Q.cards[Q.i];grade(c,ok);
+  if(ok){Q.ok++;Q.combo=(Q.combo||0)+1;Q.xp+=Q.combo>=5?15:10;}else{Q.combo=0;}
+  if(!ok&&!c.again){var r=clone(c);r.again=true;r.due=false;Q.cards.push(r);}
+  var ln=$("q-linea"),inp=$("q-in");if(ln)ln.classList.add(ok?"bien":"mal");if(inp)inp.classList.add(ok?"bien":"mal");
+  var fb=$("q-fb");fb.hidden=false;fb.className="fb "+(ok?"bien":"mal");
+  fb.innerHTML="<b>"+(ok?(Q.combo>=3?"<span class=\"combo\">¡"+Q.combo+" seguidas!</span>":"Correcto"):"La respuesta era: <span"+(c.ojp?" lang=\"ja\"":"")+">"+esc(c.ans)+"</span>")+"</b>"+(c.extra?"<span class=\"sub\">"+esc(c.extra)+"</span>":"")+(c.say?oirBtn(c.say,"Escuchar cómo se pronuncia"):"")+"<button type=\"button\" class=\"btn\" id=\"q-sig\">Continuar</button>";
+  $("q-sig").focus();
+}
+function finish(){
+  var tot=Q.cards.filter(function(c){return c.type!=="teach"&&c.type!=="lista"&&c.type!=="chuleta";}).length||1;
+  var st=S.stats,t=today(),n0=nivel(st.xp),perfect=Q.ok===tot,extra=[];
+  if(Q.step){if(!st.path||typeof st.path!=="object")st.path={};st.path[Q.step]=(st.path[Q.step]||0)+1;extra.push("Lección completada");}
+  if(perfect){Q.xp+=20;st.perf=(st.perf||0)+1;extra.push("Sesión perfecta: +20 puntos");}
+  if(st.day!==t){st.day=t;st.dayXp=0;st.dayN=0;st.dayOk=0;}
+  var antes=st.dayXp||0;
+  st.dayXp=antes+Q.xp;st.xp=(st.xp||0)+Q.xp;st.dayN=(st.dayN||0)+tot;st.dayOk=(st.dayOk||0)+Q.ok;
+  if(st.last!==t){st.streak=(st.last===t-1)?(st.streak||0)+1:1;st.last=t;extra.push("Racha: "+st.streak+" "+(st.streak===1?"día":"días"));}
+  if((st.streak||0)>(st.best||0))st.best=st.streak;
+  if(antes<50&&st.dayXp>=50)extra.push("Meta de hoy cumplida");
+  if(nivel(st.xp)>n0)extra.push("Subes al nivel "+nivel(st.xp)+" · "+nombreNivel(nivel(st.xp)));
+  saveDoc("stats");
+  var pct=Math.round(Q.ok/tot*100),ne=pct>=90?3:pct>=70?2:1,est="★★★".slice(0,ne)+"<i>"+"★★★".slice(ne)+"</i>";
+  $("quiz").innerHTML="<div class=\"card fin\"><span class=\"estrellas\" aria-label=\""+ne+" de 3 estrellas\">"+est+"</span><span class=\"big num\">+"+Q.xp+"</span><h2>puntos en esta sesión</h2><p class=\"sub\">"+Q.ok+" aciertos de "+tot+" respuestas ("+pct+" %).</p>"+(extra.length?"<div class=\"extra\">"+extra.map(function(x){return "<span>"+esc(x)+"</span>";}).join("")+"</div>":"")+"<button type=\"button\" class=\"btn\" id=\"q-otra\">Otra ronda</button><button type=\"button\" class=\"btn sec\" id=\"q-fin\">Volver al inicio</button></div>";
+  Q.done=true;renderTop();
+}
+function leave(){Q=null;go("hoy");refresh();}
+$("quiz").addEventListener("click",function(e){
+  var t=e.target;if(!Q)return;
+  if(t.id==="q-salir"||t.id==="q-fin"){leave();return;}
+  if(t.id==="q-otra"){var rs=Q.restart;Q=null;if(rs)rs();else leave();return;}
+  if(t.id==="q-vertxt"){$("q-hid").hidden=false;t.hidden=true;return;}
+  if(t.id==="q-sig"){Q.i++;if(Q.i>=Q.cards.length)finish();else renderCard();return;}
+  var c=Q.cards[Q.i];
+  if(c.type==="teach"||c.type==="lista"||c.type==="chuleta")return;
+  if(c.type==="type"){if(t.id==="q-comp")checkType();return;}
+  if(c.type==="trace"){
+    if(t.id==="q-borrar"){var cv=$("q-cv");cv.getContext("2d").clearRect(0,0,cv.width,cv.height);}
+    else if(t.id==="q-verletra"){$("q-guia").hidden=false;$("q-tr").innerHTML="<button type=\"button\" class=\"op mal\" data-self=\"0\">No me salió</button><button type=\"button\" class=\"op bien\" data-self=\"1\">Me salió</button>";}
+    else if(t.dataset.self!==undefined&&!Q.locked){Q.locked=true;document.querySelectorAll("#quiz .op").forEach(function(b){b.disabled=true;});resolve(t.dataset.self==="1");}
+    return;
+  }
+  if(c.type==="build"){
+    var tl=t.closest("[data-tile]"),ch=t.closest("[data-chosen]");
+    if(Q.locked)return;
+    if(tl){Q.sel.push(+tl.dataset.tile);paintBuild();return;}
+    if(ch){Q.sel.splice(Q.sel.indexOf(+ch.dataset.chosen),1);paintBuild();return;}
+    if(t.id==="q-comp"){var got=Q.sel.map(function(i){return c.tiles[i].jp;}).join("");Q.locked=true;t.hidden=true;resolve(c.sols.indexOf(got)>=0);}
+    return;
+  }
+  if(t.id==="q-ver"){
+    t.outerHTML="<div class=\"preg\"><span class=\"p txt\""+(c.ojp?" lang=\"ja\"":"")+">"+esc(c.ans)+"</span></div><div class=\"ops\"><button type=\"button\" class=\"op mal\" data-self=\"0\">No lo sabía</button><button type=\"button\" class=\"op bien\" data-self=\"1\">Lo sabía</button></div>";return;
+  }
+  if(t.dataset.self!==undefined){document.querySelectorAll("#quiz .op").forEach(function(b){b.disabled=true;});resolve(t.dataset.self==="1");return;}
+  var op=t.closest("[data-op]");
+  if(op&&!op.disabled){
+    var ok=c.ops[+op.dataset.op]===c.ans;
+    document.querySelectorAll("#quiz .op").forEach(function(b){b.disabled=true;if(c.ops[+b.dataset.op]===c.ans)b.classList.add("bien");});
+    if(!ok)op.classList.add("mal");
+    resolve(ok);
+  }
+});
+$("practicar").addEventListener("click",function(){startSession(["hiragana","katakana","kanji","vocab"]);});
+document.querySelectorAll("[data-deck]").forEach(function(b){b.addEventListener("click",function(){startSession([b.dataset.deck]);});});
+
+/* ---------- Audio ---------- */
+var TTS=null,ttsOff=false,tapMode="marcar";
+function browserSpeak(t){
+  try{if(!("speechSynthesis" in window))return false;
+    var ss=window.speechSynthesis,u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=0.85;
+    var v=ss.getVoices().filter(function(x){return /^ja/i.test(x.lang);})[0];if(v)u.voice=v;
+    window.__nihongoUtt=u;
+    if(ss.speaking||ss.pending){ss.cancel();setTimeout(function(){try{ss.speak(u);}catch(e){}},120);}else ss.speak(u);
+    return true;
+  }catch(e){return false;}
+}
+var sayLast="",sayAt=0;
+function ttsTry(t,quiet,n){
+  TTS.speak(t,{language:"ja",rate:0.85}).catch(function(e){
+    var c=e&&e.code;
+    if(c==="stopped")return;
+    if(c==="not_granted"){ttsOff=true;if(!quiet)toast("La lectura en voz alta está desactivada para esta app");return;}
+    if((c==="upstream_error"||c==="unavailable"||c==="busy")&&n<1){setTimeout(function(){ttsTry(t,quiet,n+1);},800);return;}
+    if(browserSpeak(t)||quiet)return;
+    toast(c==="rate_limited"||c==="no_gesture"?"Demasiado seguido: espera unos segundos y vuelve a tocar":"No se pudo reproducir el audio ("+(c||"error")+"). Vuelve a tocar");
+  });
+}
+function speak(t,quiet){
+  t=String(t||"").replace(/[→\/〜＿]/g,"、").trim();if(!t)return;
+  if(t==="は")t="わ";
+  if(ttsOff)return;
+  var now=Date.now();if(t===sayLast&&now-sayAt<700)return;sayLast=t;sayAt=now;
+  if(TTS){ttsTry(t,quiet,0);return;}
+  if(!browserSpeak(t)&&!quiet)toast("Aquí no hay voz japonesa disponible");
+}
+function oirBtn(t,label){return "<button type=\"button\" class=\"oir"+(label?"":" solo")+"\" data-say=\""+esc(t)+"\" aria-label=\"Escuchar\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\"><path d=\"M4 9v6h4l5 4V5L8 9H4z\" fill=\"currentColor\"/><path d=\"M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>"+(label?esc(label):"")+"</button>";}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-say]");if(b){speak(b.dataset.say);return;}
+  var w=e.target.closest(".lecc .ej b,.lecc .tabla b");if(w){speak(w.textContent);return;}
+  var m=e.target.closest("[data-tap]");if(m){tapMode=m.dataset.tap;document.querySelectorAll("[data-tap]").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.tap===tapMode?"true":"false");});}
+});
+/* ---------- Ejercicios de escucha ---------- */
+function listenHead(et,say,txt){
+  return "<div class=\"preg\"><span class=\"et\">"+esc(et)+"</span>"+oirBtn(say).replace("oir solo","oir grande")+"<button type=\"button\" class=\"salir\" id=\"q-vertxt\">No puedo escuchar ahora: ver el texto</button><span class=\"p txt\" id=\"q-hid\" lang=\"ja\" hidden>"+esc(txt)+"</span></div>";
+}
+function listenVocab(k){
+  var v=S.vocab[k],all=Object.keys(S.vocab);if(!v||all.length<4)return null;
+  return {listen:true,et:"Escucha y elige lo que significa",p:v.jp,pjp:true,ans:v.es,ops:options(v.es,all.map(function(i){return S.vocab[i].es;}),[]),say:v.jp==="は"?"わ":v.jp,deck:"vocab",key:k,due:false,extra:v.jp+(v.lec?" · "+v.lec:"")};
+}
+function listenKana(){
+  var L=Object.keys(S.hiragana);if(L.length<4)return null;var k=pick(L);
+  return {listen:true,et:"Escucha y elige la letra",p:k,pjp:true,ans:k,ojp:true,ops:options(k,L.slice(),[]),say:k,deck:"hiragana",key:k,due:false,extra:KANA.hiragana[k]};
+}
+function listenFrase(){var c=cardRead();c.listen=true;c.et="Escucha y elige la traducción";c.extra=c.p+" · "+c.sub;return c;}
+function listenBuild(){var c=cardBuild();c.listen=true;c.extra=c.extra+" · "+c.p;return c;}
+function cardListen(){
+  var r=Math.random(),all=Object.keys(S.vocab),c=null;
+  if(r<0.45)c=listenVocab(pick(all.length?all:[""]));else if(r<0.6)c=listenKana();else if(r<0.8)c=listenBuild();
+  return c||listenFrase();
+}
+/* ---------- Entrenamiento de pronombres ---------- */
+var PRONQ=[["わたし","watashi","yo"],["ぼく","boku","yo (lo dicen los chicos)"],["あなた","anata","tú"],["かれ","kare","él"],["かのじょ","kanojo","ella"],["わたしたち","watashitachi","nosotros"],["あなたたち","anatatachi","vosotros / ustedes"],["かれら","karera","ellos"],["かのじょたち","kanojotachi","ellas"]];
+function cardPron(p,mode){
+  var es=PRONQ.map(function(x){return x[2];}),jp=PRONQ.map(function(x){return x[0];}),osub={};
+  PRONQ.forEach(function(x){osub[x[0]]=x[1];});
+  if(mode===0)return {et:"¿Qué pronombre es?",p:p[0],pjp:true,sub:p[1],ans:p[2],ops:options(p[2],es,[]),say:p[0]};
+  if(mode===1)return {et:"¿Cómo se dice en japonés?",p:p[2],pjp:false,ans:p[0],ojp:true,osm:true,osub:osub,ops:options(p[0],jp,[]),say:p[0],extra:p[1]};
+  if(mode===2)return {listen:true,et:"Escucha y elige el pronombre",p:p[0],pjp:true,ans:p[2],ops:options(p[2],es,[]),say:p[0],extra:p[0]+" · "+p[1]};
+  var chars=Array.from(p[0]),tiles=chars.map(function(c){return {jp:c,ro:""};}),extra=[];
+  shuffle(Array.from("わたしあなかれのじょちらぼく")).forEach(function(c){if(extra.length<3&&chars.indexOf(c)<0&&extra.indexOf(c)<0)extra.push(c);});
+  extra.forEach(function(c){tiles.push({jp:c,ro:""});});
+  return {type:"build",et:"Escríbelo letra a letra",p:p[2],sub:p[1],tiles:shuffle(tiles),sols:[p[0]],ans:p[0],ojp:true,extra:p[1],say:p[0]};
+}
+function pronCards(){
+  var a=shuffle(PRONQ.slice()),cards=[];
+  a.forEach(function(p,i){cards.push(cardPron(p,i%2));});
+  shuffle(PRONQ.slice()).slice(0,3).forEach(function(p){cards.push(cardPron(p,2));});
+  shuffle(PRONQ.slice()).slice(0,3).forEach(function(p){cards.push(cardPron(p,3));});
+  return cards;
+}
+/* ---------- Romaji visible u oculto ---------- */
+var showRo=true;try{showRo=localStorage.getItem("nihongo-romaji")!=="0";}catch(e){}
+function pintaRo(){
+  document.body.classList.toggle("sinro",!showRo);
+  document.querySelectorAll("[data-ro]").forEach(function(b){b.textContent=showRo?"Romaji: visible":"Romaji: oculto";b.setAttribute("aria-pressed",showRo?"true":"false");});
+}
+document.addEventListener("click",function(e){
+  if(!e.target.closest("[data-ro]"))return;
+  showRo=!showRo;try{localStorage.setItem("nihongo-romaji",showRo?"1":"0");}catch(x){}
+  pintaRo();toast(showRo?"Romaji visible en los ejercicios":"Romaji oculto: a leer en japonés. Lo verás al responder");
+});
+/* ---------- Clase 2: partículas は も と の ---------- */
+var COSAS=[["ねこ","neko","el gato"],["いぬ","inu","el perro"],["ほん","hon","el libro"],["くるま","kuruma","el coche"],["かばん","kaban","la mochila"],["りんご","ringo","la manzana"],["かさ","kasa","el paraguas"],["くつ","kutsu","los zapatos"],["ぺん","pen","el bolígrafo"],["じてんしゃ","jitensha","la bicicleta"]];
+var FAMI=[["おとうさん","otousan","padre"],["おかあさん","okaasan","madre"],["おじいさん","ojiisan","abuelo"],["おばあさん","obaasan","abuela"],["おにいさん","oniisan","hermano mayor"],["おねえさん","oneesan","hermana mayor"],["おとうと","otouto","hermano menor"],["いもうと","imouto","hermana menor"],["おじさん","ojisan","tío"],["おばさん","obasan","tía"],["いとこ","itoko","primo"],["ともだち","tomodachi","amigo"]];
+var NOMP=[["アナ","Ana","Ana"],["ペドロ","Pedoro","Pedro"],["フアン","Fuan","Juan"],["ルイス","Ruisu","Luis"],["マリア","Maria","María"]];
+var P_NO={jp:"の",ro:"no"},P_TO={jp:"と",ro:"to"},P_WA={jp:"は",ro:"wa"},P_MO={jp:"も",ro:"mo"},YO={jp:"わたし",ro:"watashi"};
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function genNP(solo){
+  var r=Math.random(),n,f,c;
+  if(r<0.4){n=pick(NOMP);c=pick(COSAS);return {toks:[tk(n),P_NO,tk(c)],es:c[2]+" de "+n[2]};}
+  if(r<0.8||solo){f=pick(FAMI);c=pick(COSAS);return {toks:[YO,P_NO,tk(f),P_NO,tk(c)],es:c[2]+" de mi "+f[2]};}
+  f=pick(FAMI);return {toks:[YO,P_NO,tk(f)],es:"mi "+f[2]};
+}
+function buildFrom(toks,es,extraTiles,et){
+  var tiles=toks.map(function(t){return {jp:t.jp,ro:t.ro};}).concat(extraTiles);
+  var jp=toks.map(function(t){return t.jp;}),ro=toks.map(function(t){return t.ro;}).join(" ");
+  return {type:"build",p:es,tiles:shuffle(tiles),sols:[jp.join("")],ans:jp.join(" "),ojp:true,extra:ro,say:jp.join("")};
+}
+function cardNo(){var a=genNP(true),o;do{o=pick(COSAS);}while(a.es.indexOf(o[2])>=0);return buildFrom(a.toks,cap(a.es)+".",[{jp:"と",ro:"to"},{jp:"は",ro:"wa"},tk(o)]);}
+function cardNoTo(){
+  var a=genNP(),b,i=0;do{b=genNP();}while(b.es===a.es&&i++<20);
+  return buildFrom(a.toks.concat([P_TO],b.toks),cap(a.es)+" y "+b.es+".",[{jp:"は",ro:"wa"},{jp:"も",ro:"mo"}]);
+}
+function cardMo(){
+  var s=pick(PRON.concat(NOMB)),n=pick(NAT),adj=n[2+s[4]+(s[5]?2:0)];
+  return buildFrom([tk(s),P_MO,tk(n),tk(FIN[0])],s[2]+" también "+s[3]+" "+adj+".",[{jp:"は",ro:"wa"},{jp:"と",ro:"to"},{jp:"の",ro:"no"}]);
+}
+function cardPart(){
+  var r=Math.random(),p,es,ans,ex,n,c,d,f;
+  if(r<0.3){n=pick(NOMP);c=pick(COSAS);p=n[0]+" ＿ "+c[0];es=c[2]+" de "+n[2];ans="の";ex="の es «de», con el dueño delante: "+n[1]+" no "+c[1]+".";}
+  else if(r<0.55){c=pick(COSAS);do{d=pick(COSAS);}while(d===c);p=c[0]+" ＿ "+d[0];es=c[2]+" y "+d[2];ans="と";ex="と es «y»: "+c[1]+" to "+d[1]+".";}
+  else if(r<0.78){f=genFrase();while(f.s2||f.k!==0)f=genFrase();p=f.s[0]+" ＿ "+f.n[0]+" です。";es=f.es;ans="は";ex="は (wa) va detrás de quien se habla: "+roFrase(f)+".";}
+  else{var s=pick(PRON.slice(2,4)),m=pick(NAT);p="わたしは "+m[0]+" です。"+s[0]+" ＿ "+m[0]+" です。";es="Yo soy "+m[2]+". "+s[2]+" también es "+m[2+s[4]]+".";ans="も";ex="も es «también» y ocupa el sitio de は: "+s[1]+" mo "+m[1]+" desu.";}
+  return {et:"¿Qué partícula va en el hueco?",p:p,pjp:true,sub:cap(es),sube:true,ans:ans,ojp:true,osub:{"は":"wa","も":"mo","と":"to","の":"no"},ops:shuffle(["は","も","と","の"]),extra:ex,say:p.replace("＿",ans).replace(/\s/g,"")};
+}
+function partCards(){var c=[],i;for(i=0;i<4;i++)c.push(cardPart());c.push(cardNo(),cardNo());for(i=0;i<4;i++)c.push(cardNoTo());c.push(cardMo(),cardMo());return c;}
+function chuletaCard(c,h){
+  h+="<div class=\"card repaso\"><h2>Las cuatro partículas, en corto</h2><div class=\"lista\">"
+   +"<div class=\"item\"><div class=\"txt\"><span class=\"jp\" lang=\"ja\">は</span> (wa) de quién hablo<small>わたしは ハビ です · Yo soy Javi</small></div></div>"
+   +"<div class=\"item\"><div class=\"txt\"><span class=\"jp\" lang=\"ja\">も</span> (mo) también, en el sitio de は<small>かれも スペインじん です · Él también es español</small></div></div>"
+   +"<div class=\"item\"><div class=\"txt\"><span class=\"jp\" lang=\"ja\">と</span> (to) y<small>ねこ と いぬ · el gato y el perro</small></div></div>"
+   +"<div class=\"item\"><div class=\"txt\"><span class=\"jp\" lang=\"ja\">の</span> (no) de, con el dueño delante<small>アナ の ねこ · el gato de Ana · わたしの = mi</small></div></div>"
+   +"</div><p class=\"sub\">Para las frases de la ficha: parte por la «y», dale la vuelta a cada trozo con の y júntalos con と.</p></div><button type=\"button\" class=\"btn\" id=\"q-sig\">Empezar los ejercicios</button>";
+  $("quiz").innerHTML=h;
+}
+/* ---------- Ruta de lecciones ---------- */
+function ids(p,a,b){var o=[];for(var i=a;i<=b;i++)o.push(p+(i<10?"0":"")+i);return o;}
+var RUTA=[
+{id:"saludos",cab:"Clase 1",t:"Saludos",ic:"挨",ids:ids("c1v",4,11)},
+{id:"gracias",t:"Gracias y perdón",ic:"礼",ids:ids("c1v",12,15).concat(ids("c1v",22,24))},
+{id:"casa",t:"En casa y en la mesa",ic:"家",ids:ids("c1v",16,21)},
+{id:"genki",t:"¿Entendiste? ¿Estás bien?",ic:"元",ids:ids("c1v",25,30).concat(["c1w02"])},
+{id:"japon",t:"Japón y su idioma",ic:"日",ids:ids("c1v",1,3).concat(["c1w01"])},
+{id:"pron",t:"Pronombres",ic:"私",ids:ids("c1v",31,39).concat(["c1w09"]),extra:"frases"},
+{id:"gram",t:"A は B です",ic:"文",ids:ids("c1w",3,8),extra:"gram"},
+{id:"fam1",t:"Familia, primera parte",ic:"父",ids:ids("c1v",40,47)},
+{id:"fam2",t:"Familia, segunda parte",ic:"友",ids:ids("c1v",48,55)},
+{id:"nac",t:"Nacionalidades",ic:"国",ids:ids("p1v",1,10),extra:"frases"},
+{id:"final",t:"Repaso de la clase 1",ic:"全",ids:[],extra:"todo"},
+{id:"c2a",cab:"Clase 2",t:"Comida 1: carne, arroz y cubiertos",ic:"肉",ids:ids("c2v",1,11)},
+{id:"c2b",t:"Comida 2: verdura, fruta y bebidas",ic:"茶",ids:ids("c2v",12,21)},
+{id:"c2c",t:"Comida 3: en la mesa y la cuenta",ic:"塩",ids:ids("c2v",22,35)},
+{id:"c2x",t:"Palabras de la ficha",ic:"本",ids:ids("c2x",1,13)},
+{id:"c2p",t:"Partículas は も と の",ic:"助",ids:[],extra:"part"},
+{id:"c2f",t:"Repaso de la clase 2",ic:"全",ids:[],extra:"todo2"}];
+function renderRuta(){
+  var done=S.stats.path||{},h="",next=false;
+  RUTA.forEach(function(p,i){
+    var n=p.ids.filter(function(k){return S.vocab[k];}).length,c=done[p.id]||0,sig=!c&&!next;if(sig)next=true;
+    var d=p.ids.length?n+(n===1?" palabra":" palabras"):(p.extra==="part"?"explicación y frases como las de la ficha":p.extra==="todo2"?"palabras de oído y partículas":"frases, gramática y situaciones");
+    if(c)d+=" · hecha "+c+(c===1?" vez":" veces");
+    if(p.cab)h+="<p class=\"sep\">"+esc(p.cab)+"</p>";
+    h+="<button type=\"button\" class=\"paso"+(c?" hecho":"")+(sig?" sig":"")+"\" data-paso=\""+i+"\"><span class=\"nodo\" lang=\"ja\" aria-hidden=\"true\">"+p.ic+"</span><span>"+(sig?"<span class=\"ya\">EMPIEZA AQUÍ</span>":"")+"<b>"+(i+1)+". "+esc(p.t)+"</b><span class=\"d\">"+esc(d)+"</span></span></button>";
+  });
+  $("ruta").innerHTML=h;
+}
+function startStep(i){
+  if(!guard())return;
+  var p=RUTA[i],have=p.ids.filter(function(k){return S.vocab[k];}),cards=[],t=today(),j;
+  if(p.ids.length&&!have.length){toast("Esta lección usa el vocabulario de clase, que no está cargado");return;}
+  function q(k,rev){var c=makeCard({deck:"vocab",key:k,due:(S.vocab[k].d||0)<=t,rev:rev,pool:have});if(c)cards.push(c);}
+  if(have.length){cards.push({type:"lista",ids:have,t:p.t});shuffle(have.slice()).forEach(function(k){q(k,false);});}
+  shuffle(have.slice()).slice(0,6).forEach(function(k){q(k,true);});
+  shuffle(have.slice()).slice(0,3).forEach(function(k){var lc=listenVocab(k);if(lc)cards.push(lc);});
+  if(p.extra==="frases"){cards.push(cardBuild(),cardBuild(),cardBuild(),cardRead());}
+  if(p.extra==="gram"){cards.push(cardGram(),cardGram(),cardGram(),cardGram(),cardBuild(),cardBuild());}
+  if(p.extra==="part"){cards.push({type:"chuleta"});cards=cards.concat(partCards());}
+  if(p.extra==="todo2"){shuffle(ids("c2v",1,35).filter(function(k){return S.vocab[k];})).slice(0,5).forEach(function(k){var lc=listenVocab(k);if(lc)cards.push(lc);});for(j=0;j<3;j++)cards.push(cardPart());for(j=0;j<3;j++)cards.push(cardNoTo());cards.push(cardMo());}
+  if(p.extra==="todo"){for(j=0;j<4;j++)cards.push(cardSitu());for(j=0;j<3;j++)cards.push(cardGram());for(j=0;j<3;j++)cards.push(cardBuild());cards.push(cardRead(),cardRead());shuffle(cards);}
+  Q={cards:cards,i:0,ok:0,n:cards.length,xp:0,step:p.id,restart:function(){startStep(i);}};
+  go("quiz");renderCard();
+}
+function vocabRow(v,id,quitar){
+  return "<div class=\"item\"><div class=\"txt\"><span class=\"jp\" lang=\"ja\">"+esc(v.jp)+"</span> "+esc(v.es)+"<small>"+esc(v.lec||"")+"</small></div>"+oirBtn(v.jp==="は"?"わ":v.jp)+(quitar?"<button type=\"button\" class=\"quitar\" data-delv=\""+esc(id)+"\">Quitar</button>":"")+"</div>";
+}
+function listaCard(c,h){
+  var rows="";c.ids.forEach(function(k){if(S.vocab[k])rows+=vocabRow(S.vocab[k],k,false);});
+  h+="<div class=\"card repaso\"><h2>Repasa antes de empezar</h2><p class=\"sub\">"+esc(c.t)+": estas son todas las palabras de la lección. Léelas, toca el altavoz para oírlas y empieza cuando quieras.</p><div class=\"lista\">"+rows+"</div></div><button type=\"button\" class=\"btn\" id=\"q-sig\">Empezar los ejercicios</button>";
+  $("quiz").innerHTML=h;
+}
+function teachCard(c,h){
+  h+="<div class=\"card ense\"><span class=\"et\">PALABRA NUEVA</span><span class=\"p"+(Array.from(c.jp).length<=4?"":" txt")+"\" lang=\"ja\">"+esc(c.jp)+"</span>"+(c.lec?"<span class=\"lec\">"+esc(c.lec)+"</span>":"")+"<b class=\"sig\">"+esc(c.es)+"</b>"+oirBtn(c.say,"Escuchar")+"</div><button type=\"button\" class=\"btn\" id=\"q-sig\">Entendido</button>";
+  $("quiz").innerHTML=h;
+}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-paso]");if(b)startStep(+b.dataset.paso);});
+$("ver-todo").addEventListener("click",function(){go("clase");var el=$("mi-vocab");if(el&&el.scrollIntoView)el.scrollIntoView({block:"start"});});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&Q&&Q.locked&&$("q-sig")){e.preventDefault();$("q-sig").click();}});
+/* ---------- Niveles y logros ---------- */
+var NIVELES=["Principiante","Aprendiz","Estudiante","Viajero","Residente","Senpai","Sensei"];
+function nivel(xp){return Math.floor(Math.sqrt((xp||0)/100))+1;}
+function nombreNivel(n){return NIVELES[Math.min(n,NIVELES.length)-1];}
+function basicos(deck,idx){var n=0;ROWS.slice(0,10).forEach(function(r){Array.from(r[idx]).forEach(function(c){if(S[deck][c])n++;});});return n;}
+function logros(){
+  var st=S.stats,t=today(),dx=st.day===t?(st.dayXp||0):0,best=Math.max(st.best||0,st.last>=t-1?(st.streak||0):0);
+  return [["Primera sesión",(st.xp||0)>0],["Meta de hoy cumplida",dx>=50],["3 días seguidos",best>=3],["7 días seguidos",best>=7],["30 días seguidos",best>=30],
+    ["Primera fila de hiragana",basicos("hiragana",1)>=5],["Hiragana completo",basicos("hiragana",1)>=46],["Katakana completo",basicos("katakana",2)>=46],
+    ["10 kanji",count(S.kanji)>=10],["50 palabras",count(S.vocab)>=50],["100 palabras",count(S.vocab)>=100],["500 puntos",(st.xp||0)>=500],["2000 puntos",(st.xp||0)>=2000],["Sesión perfecta",(st.perf||0)>0]];
+}
+function renderJuego(){
+  var xp=S.stats.xp||0,n=nivel(xp),a=100*(n-1)*(n-1),b=100*n*n;
+  $("nivel-t").textContent="Nivel "+n+" · "+nombreNivel(n);
+  $("nivel-bar").style.width=Math.min(100,(xp-a)/(b-a)*100)+"%";
+  $("nivel-sub").textContent="Te faltan "+(b-xp)+" puntos para el nivel "+(n+1)+". Récord de racha: "+Math.max(S.stats.best||0,S.stats.streak||0)+(Math.max(S.stats.best||0,S.stats.streak||0)===1?" día.":" días.");
+  var L=logros(),h="",on=0;L.forEach(function(l){if(l[1])on++;h+="<span class=\"logro"+(l[1]?" on":"")+"\">"+esc(l[0])+"</span>";});
+  $("logros").innerHTML=h;$("logros-n").textContent="("+on+" de "+L.length+")";
+  var st=S.stats,hoy=st.day===today();
+  $("hoy-stats").textContent=hoy&&st.dayN?"Hoy llevas "+st.dayN+" respuestas con un "+Math.round((st.dayOk||0)/st.dayN*100)+" % de acierto.":"Hoy todavía no has practicado.";
+}
+/* ---------- Frases con pronombres y situaciones ---------- */
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+var PRON=[["わたし","watashi","Yo","soy",0,0],["あなた","anata","Tú","eres",0,0],["かれ","kare","Él","es",0,0],["かのじょ","kanojo","Ella","es",1,0],["わたしたち","watashitachi","Nosotros","somos",0,1],["あなたたち","anatatachi","Ustedes","son",0,1],["かれら","karera","Ellos","son",0,1],["かのじょたち","kanojotachi","Ellas","son",1,1]];
+var NOMB=[["マリア","Maria","María","es",1,0],["マリオ","Mario","Mario","es",0,0],["ダビド","Dabido","David","es",0,0],["ソフィア","Sofia","Sofía","es",1,0],["エマ","Ema","Emma","es",1,0],["はると","Haruto","Haruto","es",0,0],["あいこ","Aiko","Aiko","es",1,0],["レオン","Reon","León","es",0,0]];
+var NAT=[["にほんじん","nihonjin","japonés","japonesa","japoneses","japonesas"],["スペインじん","supeinjin","español","española","españoles","españolas"],["アメリカじん","amerikajin","americano","americana","americanos","americanas"],["かんこくじん","kankokujin","coreano","coreana","coreanos","coreanas"],["ちゅうごくじん","chuugokujin","chino","china","chinos","chinas"],["フランスじん","furansujin","francés","francesa","franceses","francesas"],["ドイツじん","doitsujin","alemán","alemana","alemanes","alemanas"],["イギリスじん","igirisujin","inglés","inglesa","ingleses","inglesas"],["ロシアじん","roshiajin","ruso","rusa","rusos","rusas"],["メキシコじん","mekishikojin","mexicano","mexicana","mexicanos","mexicanas"],["ブラジルじん","burajirujin","brasileño","brasileña","brasileños","brasileñas"]];
+var FIN=[["です","desu"],["じゃないです","janai desu"],["ですか","desu ka"]];
+function tk(a){return {jp:a[0],ro:a[1]};}
+function esFrase(s,n,k,s2){
+  var g=s2?(s[4]&&s2[4]?1:0):s[4],pl=s2?1:s[5],adj=n[2+g+(pl?2:0)],suj=s2?s[2]+" y "+s2[2]:s[2],v=s2?"son":s[3];
+  return k===0?suj+" "+v+" "+adj+".":k===1?suj+" no "+v+" "+adj+".":"¿"+suj+" "+v+" "+adj+"?";
+}
+function genFrase(){
+  var s=pick(Math.random()<0.65?PRON:NOMB),n=pick(NAT),k=Math.floor(Math.random()*3),s2=null;
+  if(Math.random()<0.18){s=pick(NOMB);do{s2=pick(NOMB);}while(s2===s);k=Math.random()<0.7?0:k;}
+  var toks=s2?[tk(s),{jp:"と",ro:"to"},tk(s2),{jp:"は",ro:"wa"},tk(n),tk(FIN[k])]:[tk(s),{jp:"は",ro:"wa"},tk(n),tk(FIN[k])];
+  return {s:s,s2:s2,n:n,k:k,toks:toks,es:esFrase(s,n,k,s2)};
+}
+function jpFrase(f){return f.toks.map(function(t){return t.jp;}).join(" ")+"。";}
+function roFrase(f){return f.toks.map(function(t){return t.ro;}).join(" ");}
+function cardBuild(){
+  var f=genFrase(),tiles=f.toks.slice(),o;
+  FIN.forEach(function(e,i){if(i!==f.k)tiles.push(tk(e));});
+  do{o=pick(NAT);}while(o===f.n);tiles.push(tk(o));
+  var pool=f.s2?NOMB:(PRON.indexOf(f.s)>=0?PRON:NOMB);
+  do{o=pick(pool);}while(o===f.s||o===f.s2);tiles.push(tk(o));
+  var sols=[f.toks.map(function(t){return t.jp;}).join("")];
+  if(f.s2)sols.push([f.s2[0],"と",f.s[0],"は",f.n[0],FIN[f.k][0]].join(""));
+  return {type:"build",p:f.es,tiles:shuffle(tiles),sols:sols,ans:jpFrase(f),ojp:true,extra:roFrase(f),say:jpFrase(f)};
+}
+function cardRead(){
+  var f=genFrase(),ops={},o,tries=0;ops[f.es]=1;
+  while(Object.keys(ops).length<4&&tries++<40){
+    var r=Math.random(),s=f.s,n=f.n,k=f.k;
+    if(r<0.34){do{o=pick(f.s2?NOMB:(PRON.indexOf(f.s)>=0?PRON:NOMB));}while(o===f.s||o===f.s2);s=o;}
+    else if(r<0.67){do{o=pick(NAT);}while(o===f.n);n=o;}
+    else k=(f.k+1+Math.floor(Math.random()*2))%3;
+    ops[esFrase(s,n,k,f.s2)]=1;
+  }
+  return {et:"Lee y traduce",p:jpFrase(f),pjp:true,sub:roFrase(f),ans:f.es,ops:shuffle(Object.keys(ops)),say:jpFrase(f)};
+}
+var SITU=[
+["Por la mañana, al ver a alguien","おはようございます","ohayou gozaimasu"],["Saludas a alguien a media tarde","こんにちは","konnichiwa"],["Saludas a alguien por la noche","こんばんは","konbanwa"],["Te vas a dormir","おやすみなさい","oyasuminasai"],
+["Sales de casa y vas a volver luego","いってきます","ittekimasu"],["Alguien sale de casa y tú te quedas","いってらっしゃい","itterasshai"],["Acabas de llegar a casa","ただいま","tadaima"],["Alguien llega a casa y tú ya estabas dentro","おかえりなさい","okaerinasai"],
+["Vas a empezar a comer","いただきます","itadakimasu"],["Has terminado de comer","ごちそうさまでした","gochisousama deshita"],
+["Te están ayudando ahora mismo y das las gracias","ありがとうございます","arigatou gozaimasu"],["Se acaba la clase y agradeces la lección","ありがとうございました","arigatou gozaimashita"],["Agradeces la ayuda que te dieron ayer","ありがとうございました","arigatou gozaimashita"],
+["Te dan las gracias y respondes «de nada»","どういたしまして","douitashimashite"],["Te dan las gracias, pero el agradecido eres tú","こちらこそ","kochirakoso"],
+["Pisas a un desconocido sin querer","すみません","sumimasen"],["Pides perdón a un amigo","ごめんなさい","gomennasai"],["Pides algo por favor","おねがいします","onegaishimasu"],
+["El profesor pregunta si has entendido, y sí","はい、わかりました","hai, wakarimashita"],["No entiendes la explicación","いいえ、わかりません","iie, wakarimasen"],
+["Te despides de un amigo hasta luego","またね","matane"],["Te despides de forma formal o por mucho tiempo","さようなら","sayounara"],["Preguntas a alguien si está bien","げんきですか","genki desu ka"]];
+function cardSitu(){
+  var s=pick(SITU),ops={},osub={};ops[s[1]]=1;osub[s[1]]=s[2];
+  var i=SITU.indexOf(s),near=[SITU[i-1],SITU[i+1]].filter(Boolean);
+  near.concat(shuffle(SITU.slice())).forEach(function(o){if(Object.keys(ops).length<4&&!ops[o[1]]){ops[o[1]]=1;osub[o[1]]=o[2];}});
+  return {et:"¿Qué dices?",p:s[0],pjp:false,ans:s[1],ojp:true,osm:true,osub:osub,ops:shuffle(Object.keys(ops)),extra:s[2],say:s[1]};
+}
+var WORDS=[];
+var GRAM=[["わたし ＿ マリア です。","Yo soy María.","は",["と","か","です"],"は (se lee wa) marca de quién hablas."],["かれは アメリカじん ＿。","Él NO es americano.","じゃないです",["です","ですか","と"],"Para negar, です cambia a じゃないです."],["あなたは かんこくじん です ＿。","¿Tú eres coreano?","か",["は","と","じん"],"か al final convierte la frase en pregunta."],["はると ＿ あいこは にほんじん です。","Haruto y Aiko son japoneses.","と",["は","か","です"],"と une dos nombres: es el «y»."],["スペイン ＿","español (la persona)","じん",["ご","さん","たち"],"País + じん = la persona de ese país."],["にほん ＿","japonés (el idioma)","ご",["じん","さん","たち"],"País + ご = el idioma."],["わたし ＿","nosotros","たち",["じん","さん","ご"],"たち hace el plural de los pronombres."],["かのじょ ＿","ellas","たち",["ら","さん","じん"],"かのじょ + たち = ellas."],["わかり ＿","entendí (pasado)","ました",["ます","ません","です"],"ました es la terminación de pasado."],["わかり ＿","no entiendo","ません",["ます","ました","じゃない"],"ません es la terminación negativa."],["ありがとうござい ＿","gracias, por algo que ya terminó","ました",["ます","ません","ですか"],"ました porque lo que agradeces ya pasó."],["ありがとうござい ＿","gracias, por algo de ahora mismo","ます",["ました","ません","ですか"],"ます es presente (y futuro)."],["あいこ ＿ ですか。","¿Es usted la Sra. Aiko?","さん",["じん","ご","たち"],"さん va detrás del nombre de otra persona, nunca del tuyo."],["¿Cuál está bien para presentarte?","","わたしは ハビ です。",["わたしは ハビさん です。","わたし ハビ は です。","ハビ です は わたし。"],"Quién + は + qué es + です, y sin さん para uno mismo."],["¿Cómo respondes «Sí, soy español»?","","はい、スペインじん です。",["いいえ、スペインじん です。","はい、スペインじん じゃないです。","はい、スペインご です。"],"はい = sí. スペインご sería el idioma."],["¿Cómo respondes «No, no soy japonés»?","","いいえ、にほんじん じゃないです。",["はい、にほんじん じゃないです。","いいえ、にほんじん です。","いいえ、にほんご じゃないです。"],"いいえ = no, y la negación con じゃないです."],["En わたしは, la letra は se lee…","","wa",["ha","o","ga"],"Como partícula, は se lee wa."],["¿Dónde va です en la frase?","","al final",["al principio","justo después del sujeto","antes de は"],"El «es» japonés cierra la frase."],["¿Qué palabra vale para soy, eres, es, somos y son?","","です",["は","か","と"],"です no cambia con la persona."],["«Ellos» se dice…","","かれら",["かのじょたち","あなたたち","わたしたち"],"かれ (él) → かれら (ellos)."],["«Ustedes» se dice…","","あなたたち",["かれら","わたしたち","かのじょたち"],"あなた (tú) + たち."],["«Ella» se dice…","","かのじょ",["かれ","あなた","わたし"],"かれ es él; かのじょ es ella."]];
+var SMALL={"ゃ":"や","ゅ":"ゆ","ょ":"よ","っ":"つ"},YOON={"ゃ":"ya","ゅ":"yu","ょ":"yo"};
+function romaji(w){
+  var ch=Array.from(w),out="",dbl=false;
+  for(var i=0;i<ch.length;i++){
+    var c=ch[i];if(c==="っ"||c==="ッ"){dbl=true;continue;}
+    if(c==="ー"){out+=out.slice(-1);continue;}
+    var r=(KANA.hiragana[c]||KANA.katakana[c]||c).replace(/\(.*\)/,"");
+    var y=YOON[ch[i+1]];
+    if(y){r=/^(sh|ch|j)i$/.test(r)?r.slice(0,-1)+y.slice(1):r.slice(0,-1)+y;i++;}
+    if(dbl){r=r.charAt(0)+r;dbl=false;}
+    out+=r;
+  }
+  return out;
+}
+function normRo(s){
+  return String(s||"").toLowerCase().replace(/[\s\-'’.。、,]/g,"").replace(/ō/g,"ou").replace(/ū/g,"uu").replace(/ā/g,"aa").replace(/ē/g,"ee").replace(/ī/g,"ii")
+    .replace(/sy([auo])/g,"sh$1").replace(/ty([auo])/g,"ch$1").replace(/[zj]y([auo])/g,"j$1")
+    .replace(/s(?!h)i/g,"shi").replace(/ti/g,"chi").replace(/tu/g,"tsu").replace(/hu/g,"fu").replace(/zi/g,"ji").replace(/ou/g,"oo");
+}
+var KJ={"にほん":"日本","にほんご":"日本語","にほんじん":"日本人","ちゅうごくじん":"中国人","にほんごコース":"日本語コース"};
+var SMALLK={"ァ":"ア","ィ":"イ","ゥ":"ウ","ェ":"エ","ォ":"オ","ッ":"ツ","ャ":"ヤ","ュ":"ユ","ョ":"ヨ"};
+function writable(w){
+  return Array.from(w).every(function(c){
+    if(/[\u3041-\u3096]/.test(c))return !!S.hiragana[SMALL[c]||c];
+    if(c==="ー")return count(S.katakana)>0;
+    if(/[\u30a1-\u30fa]/.test(c))return !!S.katakana[SMALLK[c]||c];
+    return !!S.kanji[c];
+  });
+}
+function wordPool(min,noKanji){
+  var out=[],seen={};
+  function add(jp,v,kanji){if(seen[jp]||Array.from(jp).length<min||!writable(jp))return;seen[jp]=1;out.push({jp:jp,es:v.es,ro:v.lec||romaji(jp),kanji:kanji});}
+  for(var id in S.vocab){
+    var v=S.vocab[id];if(!v.jp)continue;
+    var base=v.jp.replace(/[、。？?！!\s]/g,"");
+    add(base,v,false);
+    if(!noKanji&&KJ[base])add(KJ[base],v,true);
+  }
+  return out;
+}
+function cardSpell(w){
+  var chars=Array.from(w.jp),tiles=chars.map(function(c){return {jp:c,ro:""};}),extra=[],src=[];
+  if(chars.some(function(c){return S.kanji[c];}))src=src.concat(shuffle(Object.keys(S.kanji)));
+  if(chars.some(function(c){return /[\u30a1-\u30fa]/.test(c);}))src=src.concat(shuffle(Object.keys(S.katakana)));
+  src=src.concat(shuffle(Object.keys(S.hiragana)),shuffle(Object.keys(KANA.hiragana)));
+  src.forEach(function(c){if(extra.length<3&&chars.indexOf(c)<0&&extra.indexOf(c)<0)extra.push(c);});
+  extra.forEach(function(c){tiles.push({jp:c,ro:""});});
+  return {type:"build",et:w.kanji?"Escríbelo con kanji, signo a signo":"Escríbelo letra a letra",p:w.es,sub:w.ro,tiles:shuffle(tiles),sols:[w.jp],ans:w.jp,ojp:true,extra:w.ro,say:w.jp};
+}
+function cardType(w){return {type:"type",p:w.jp,ans:w.ro,extra:"Significa: "+w.es,say:w.jp};}
+function cardTrace(deck,key){var it=S[deck][key];return {type:"trace",deck:deck,key:key,due:it&&(it.d||0)<=today(),p:KANA[deck][key].replace(/\(.*\)/,""),ans:key,ojp:true,say:key};}
+function cardGram(){
+  if(Math.random()<0.3){
+    var f=genFrase(),hole=Math.random()<0.5?1:f.toks.length-1;if(f.s2)hole=Math.random()<0.5?1:3;
+    var ans=f.toks[hole].jp,pool=hole===f.toks.length-1?["です","じゃないです","ですか","は"]:["は","と","か","です"];
+    if(pool.indexOf(ans)<0)pool[3]=ans;
+    return {et:"Completa el hueco",p:f.toks.map(function(t,i){return i===hole?"＿":t.jp;}).join(" ")+"。",pjp:true,sub:f.es,sube:true,ans:ans,ojp:true,osm:true,ops:shuffle(pool.slice()),extra:roFrase(f),say:jpFrase(f)};
+  }
+  var g=pick(GRAM),jp=/[\u3040-\u30ff]/.test(g[2]);
+  return {et:g[1]?"Completa el hueco":"Gramática",p:g[0],pjp:/＿/.test(g[0]),sub:g[1],sube:true,ans:g[2],ojp:jp,osm:jp,ops:shuffle([g[2]].concat(g[3])),extra:g[4],say:/＿/.test(g[0])?g[0].replace("＿",g[2]).replace(/\s/g,""):(jp?g[2]:"")};
+}
+function startTrain(kind){
+  if(!guard())return;
+  var cards=[],i,seen={},c,pool;
+  if(kind==="frases"){for(i=0;i<6;i++)cards.push(cardBuild());for(i=0;i<4;i++)cards.push(cardRead());shuffle(cards);}
+  else if(kind==="situ"){while(cards.length<10){c=cardSitu();if(!seen[c.p]){seen[c.p]=1;cards.push(c);}}}
+  else if(kind==="gram"){i=0;while(cards.length<10&&i++<80){c=cardGram();if(!seen[c.p+c.ans]){seen[c.p+c.ans]=1;cards.push(c);}}}
+  else if(kind==="escribir"||kind==="leer"){
+    pool=wordPool(kind==="escribir"?2:1,kind==="leer");
+    if(pool.length<1){go("kana");toast("Marca en Kana (y en Kanji) lo que ya sabes: solo salen tus palabras y frases de clase que se escriben con eso");return;}
+    shuffle(pool).slice(0,10).forEach(function(w){cards.push(kind==="escribir"?cardSpell(w):cardType(w));});
+  }
+  else if(kind==="trazar"){
+    pool=[];["hiragana","katakana"].forEach(function(d){for(var k in S[d])if(KANA[d][k])pool.push([d,k]);});
+    if(!pool.length){go("kana");toast("Marca primero las letras que ya te han enseñado");return;}
+    shuffle(pool).slice(0,10).forEach(function(p){cards.push(cardTrace(p[0],p[1]));});
+  }
+  else if(kind==="debil"){
+    pool=[];["hiragana","katakana","kanji","vocab"].forEach(function(d){for(var k in S[d])if(S[d][k].w>0)pool.push({deck:d,key:k,due:true,w:S[d][k].w});});
+    if(!pool.length){toast("Todavía no tienes fallos acumulados. Buena señal");return;}
+    pool.sort(function(a,b){return b.w-a.w;});cards=shuffle(pool.slice(0,10).map(makeCard).filter(Boolean));
+  }
+  if(kind==="oir"){for(i=0;i<10;i++)cards.push(cardListen());}
+  if(kind==="pron")cards=pronCards();
+  if(kind==="part")cards=partCards();
+  if(!cards.length)return;
+  Q={cards:cards,i:0,ok:0,n:cards.length,xp:0,restart:function(){startTrain(kind);}};
+  go("quiz");renderCard();
+}
+function typeCard(c,h){
+  h+="<div class=\"preg\"><span class=\"et\">Escribe cómo se lee, en letras normales</span><span class=\"p"+(Array.from(c.p).length<=4?"":" txt")+"\" lang=\"ja\">"+esc(c.p)+"</span></div><div class=\"form\"><label for=\"q-in\">Lectura en romaji<input id=\"q-in\" autocapitalize=\"off\" autocorrect=\"off\" autocomplete=\"off\" spellcheck=\"false\" inputmode=\"text\" enterkeyhint=\"done\"></label></div><button type=\"button\" class=\"btn\" id=\"q-comp\">Comprobar</button><div class=\"fb\" id=\"q-fb\" hidden></div>";
+  $("quiz").innerHTML=h;
+}
+function checkType(){
+  var c=Q.cards[Q.i],v=normRo($("q-in").value);if(!v||Q.locked)return;
+  Q.locked=true;$("q-in").disabled=true;$("q-comp").hidden=true;resolve(v===normRo(c.ans));
+}
+$("quiz").addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="q-in"){e.preventDefault();checkType();}});
+function traceCard(c,h){
+  h+="<div class=\"preg\"><span class=\"et\">Dibuja con el dedo esta letra en "+c.deck+"</span><span class=\"p txt\">"+esc(c.p)+"</span></div><div class=\"lienzo\"><span id=\"q-guia\" lang=\"ja\" hidden>"+esc(c.key)+"</span><canvas id=\"q-cv\" width=\"560\" height=\"560\" aria-label=\"Zona para dibujar\"></canvas></div><div class=\"ops\" id=\"q-tr\"><button type=\"button\" class=\"btn sec\" id=\"q-borrar\">Borrar</button><button type=\"button\" class=\"btn\" id=\"q-verletra\">Ver la letra</button></div><div class=\"fb\" id=\"q-fb\" hidden></div>";
+  $("quiz").innerHTML=h;
+  var cv=$("q-cv"),ctx=cv.getContext("2d"),down=false;
+  ctx.lineWidth=14;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--ink").trim()||"#172033";
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height];}
+  cv.addEventListener("pointerdown",function(e){down=true;var p=pos(e);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]+0.1,p[1]);ctx.stroke();try{cv.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();});
+  cv.addEventListener("pointermove",function(e){if(!down)return;var p=pos(e);ctx.lineTo(p[0],p[1]);ctx.stroke();e.preventDefault();});
+  ["pointerup","pointercancel","pointerleave"].forEach(function(n){cv.addEventListener(n,function(){down=false;});});
+}
+function tileHtml(t,i,attr,used){return "<button type=\"button\" class=\"tile"+(used?" used":"")+"\" "+attr+"=\""+i+"\" lang=\"ja\""+(used?" disabled":"")+">"+esc(t.jp)+(t.ro?"<small lang=\"es\">"+esc(t.ro)+"</small>":"")+"</button>";}
+function paintBuild(){
+  var c=Q.cards[Q.i];
+  $("q-linea").innerHTML=Q.sel.map(function(i){return tileHtml(c.tiles[i],i,"data-chosen");}).join("");
+  $("q-banco").innerHTML=c.tiles.map(function(t,i){return tileHtml(t,i,"data-tile",Q.sel.indexOf(i)>=0);}).join("");
+  $("q-comp").disabled=!Q.sel.length;
+}
+function buildCard(c,h){
+  Q.sel=[];Q.locked=false;
+  h+=(c.listen?listenHead("Escucha y monta la frase",c.say,c.ans):"<div class=\"preg\"><span class=\"et\">"+esc(c.et||"Traduce al japonés tocando las piezas en orden")+"</span><span class=\"p txt\">"+esc(c.p)+"</span>"+(c.sub?"<span class=\"lec"+(c.sube?" es":"")+"\">"+esc(c.sub)+"</span>":"")+"</div>")+"<div class=\"linea"+(c.et?" kana":"")+"\" id=\"q-linea\" aria-label=\"Tu respuesta\"></div><div class=\"banco"+(c.et?" kana":"")+"\" id=\"q-banco\"></div><button type=\"button\" class=\"btn\" id=\"q-comp\" disabled>Comprobar</button><div class=\"fb\" id=\"q-fb\" hidden></div>";
+  $("quiz").innerHTML=h;paintBuild();if(c.listen)speak(c.say,true);
+}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-train]");if(b)startTrain(b.dataset.train);});
+
+/* ---------- Arranque y conexión con los datos guardados ---------- */
+function setEstado(m){var e=$("estado");if(m){e.textContent=m;e.hidden=false;}else e.hidden=true;}
+function startLocal(){
+  mode="local";
+  try{var raw=localStorage.getItem(LS);if(raw){var o=JSON.parse(raw);["hiragana","katakana","kanji","stats","vocab","notes","packs"].forEach(function(k){if(o&&o[k]&&typeof o[k]==="object")S[k]=o[k];});}}catch(e){}
+  applyPacks();
+  setEstado("");refresh();
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+}
+/* ---------- Sincronización en la nube (Firebase), con uso sin conexión ---------- */
+var CLOUD=null,syncedOnce=false,firstDone=false,seen={},existe={};
+function statsFrom(d){return {xp:+d.xp||0,streak:+d.streak||0,last:+d.last||0,dayXp:+d.dayXp||0,day:+d.day||0,dayN:+d.dayN||0,dayOk:+d.dayOk||0,best:+d.best||0,perf:+d.perf||0,path:(d.path&&typeof d.path==="object")?d.path:{}};}
+function vacio(n){return n==="stats"?{xp:0,streak:0,last:0,dayXp:0,day:0}:{};}
+function todoVisto(){return DOCS.every(function(n){return seen[n];})&&seen.vocab&&seen.notes;}
+function checkReady(){
+  if(canEdit())setEstado("");
+  else if(mode==="db")setEstado(navigator.onLine===false?"Sin conexión. La primera vez en este dispositivo hace falta internet para descargar tu progreso.":"Descargando tu progreso…");
+  pintaCuenta();
+}
+function subirTodo(l){
+  ["hiragana","katakana","kanji","stats","packs","vocab","notes"].forEach(function(k){if(l&&l[k]&&typeof l[k]==="object")S[k]=clone(l[k]);else S[k]=vacio(k);});
+  DOCS.forEach(function(n){db.doc("progress/"+n).set(n==="stats"?clone(S.stats):{items:clone(S[n])}).catch(saveErr);});
+  Object.keys(S.vocab).forEach(function(id){db.doc("vocab/"+id).set(clone(S.vocab[id])).catch(saveErr);});
+  Object.keys(S.notes).forEach(function(id){db.doc("apuntes/"+id).set(clone(S.notes[id])).catch(saveErr);});
+}
+function packsNube(){
+  var t=today(),ch=false,kj=false;if(!S.packs||typeof S.packs!=="object")S.packs={};
+  PACKS.forEach(function(p){if(S.packs[p.id])return;
+    (p.kanji||[]).forEach(function(k){if(KANJI[k]&&!S.kanji[k]){S.kanji[k]={b:0,d:t};kj=true;}});
+    (p.vocab||[]).forEach(function(v,i){if(!S.vocab[v.id]){S.vocab[v.id]={jp:v.jp,lec:v.lec,es:v.es,clase:v.clase,b:0,d:t,t:Date.now()-i};db.doc("vocab/"+v.id).set(clone(S.vocab[v.id])).catch(saveErr);}});
+    (p.notes||[]).forEach(function(n,i){if(!S.notes[n.id]){S.notes[n.id]={texto:n.texto,fecha:n.fecha,t:Date.now()-i};db.doc("apuntes/"+n.id).set(clone(S.notes[n.id])).catch(saveErr);}});
+    S.packs[p.id]=1;ch=true;});
+  if(ch)db.doc("progress/packs").set({items:clone(S.packs)}).catch(saveErr);
+  if(kj)db.doc("progress/kanji").set({items:clone(S.kanji)}).catch(saveErr);
+}
+function primeraSync(local0){
+  if(!syncedOnce){
+    var nubeVacia=!existe.stats&&!existe.hiragana&&!existe.katakana&&!existe.kanji&&count(S.vocab)===0;
+    if(nubeVacia)subirTodo(local0);
+    else DOCS.forEach(function(n){if(!existe[n])S[n]=vacio(n);});
+  }
+  packsNube();saveLocal();
+}
+function startCloud(user){
+  var fs=firebase.firestore(),base="users/"+user.uid+"/",local0=null,flag="nihongo-fb-ok-"+user.uid;
+  try{local0=JSON.parse(localStorage.getItem(LS)||"null");}catch(e){}
+  try{syncedOnce=localStorage.getItem(flag)==="1";}catch(e){}
+  CLOUD={user:user};
+  db={doc:function(q){return fs.doc(base+q);},collection:function(q){return fs.collection(base+q);}};
+  mode="db";ready={};seen={};existe={};firstDone=false;
+  function fail(e){setEstado("No puedo leer tu progreso en la nube ("+((e&&e.code)||"error")+"). Si acabas de crear el proyecto, revisa las reglas de Firestore.");}
+  function tras(){
+    if(todoVisto()&&!syncedOnce){if(!firstDone){firstDone=true;primeraSync(local0);}syncedOnce=true;try{localStorage.setItem(flag,"1");}catch(e){}["vocab","notes"].concat(DOCS).forEach(function(n){ready[n]=true;});}
+    else if(syncedOnce&&!firstDone&&DOCS.every(function(n){return ready[n];})&&ready.vocab&&ready.notes){firstDone=true;primeraSync(null);}
+    checkReady();
+  }
+  DOCS.forEach(function(name){
+    db.doc("progress/"+name).onSnapshot({includeMetadataChanges:true},function(snap){
+      if(!snap.metadata.fromCache){seen[name]=true;existe[name]=snap.exists;}
+      if(!(snap.metadata.hasPendingWrites||dirty[name])&&snap.exists){var data=clone(snap.data()||{});
+        if(name==="stats")S.stats=statsFrom(data);else S[name]=(data.items&&typeof data.items==="object")?data.items:{};}
+      if(syncedOnce)ready[name]=true;
+      tras();refresh();
+    },fail);
+  });
+  [["vocab","vocab"],["apuntes","notes"]].forEach(function(q){
+    db.collection(q[0]).onSnapshot({includeMetadataChanges:true},function(snap){
+      if(!snap.metadata.fromCache)seen[q[1]]=true;
+      if(!snap.metadata.hasPendingWrites){
+        var o={};snap.docs.forEach(function(doc){var k=q[1]+"/"+doc.id;if(dirty[k]){if(S[q[1]][doc.id])o[doc.id]=S[q[1]][doc.id];return;}o[doc.id]=clone(doc.data()||{});});
+        for(var id in S[q[1]])if(dirty[q[1]+"/"+id]&&!o[id])o[id]=S[q[1]][id];
+        if(syncedOnce||seen[q[1]])S[q[1]]=o;
+      }
+      if(syncedOnce)ready[q[1]]=true;
+      tras();
+      if(tab==="clase"&&!Q){renderTop();renderClase();renderHoy();}else refresh();
+    },fail);
+  });
+  checkReady();
+}
+var AUTHERR={"auth/invalid-credential":"Correo o contraseña incorrectos","auth/wrong-password":"Correo o contraseña incorrectos","auth/user-not-found":"No hay ninguna cuenta con ese correo. Pulsa Crear cuenta nueva","auth/email-already-in-use":"Ya existe una cuenta con ese correo. Pulsa Entrar","auth/weak-password":"La contraseña debe tener al menos 6 caracteres","auth/invalid-email":"Ese correo no es válido","auth/missing-password":"Escribe la contraseña","auth/network-request-failed":"Sin conexión: para entrar la primera vez hace falta internet","auth/operation-not-allowed":"Falta activar el acceso con correo y contraseña en Firebase","auth/too-many-requests":"Demasiados intentos. Espera unos minutos"};
+function authErr(e){toast(AUTHERR[e&&e.code]||("No se pudo: "+((e&&e.code)||"error")));}
+function pintaCuenta(){
+  var c=$("cuenta");if(!window.NIHONGO_FB||!window.firebase){c.hidden=true;return;}
+  c.hidden=false;var u=CLOUD&&CLOUD.user;
+  $("f-login").hidden=!!u;$("b-salir").hidden=!u;$("bk-card").hidden=!!u;
+  $("cuenta-estado").textContent=u?("Sesión iniciada como "+(u.email||"tu cuenta")+". "+(navigator.onLine===false?"Sin conexión: lo que hagas se guarda en este dispositivo y se sube solo al volver internet.":"Tu progreso se guarda solo y se ve en todos tus dispositivos.")):"Entra con tu cuenta para que el progreso se guarde solo y se vea igual en el iPhone y el iPad. Si aún no tienes cuenta, escribe tu correo y una contraseña y pulsa Crear cuenta nueva.";
+}
+function initCloud(cfg){
+  firebase.initializeApp(cfg);
+  try{firebase.firestore().enablePersistence({synchronizeTabs:true}).catch(function(){});}catch(e){}
+  var auth=firebase.auth();
+  auth.onAuthStateChanged(function(u){
+    if(u){if(!CLOUD)startCloud(u);}else if(CLOUD){location.reload();return;}
+    pintaCuenta();
+  });
+  function cred(){return [$("in-mail").value.trim(),$("in-pass").value];}
+  $("f-login").addEventListener("submit",function(e){e.preventDefault();var c=cred();if(!c[0]||!c[1])return;auth.signInWithEmailAndPassword(c[0],c[1]).catch(authErr);});
+  $("b-crear").addEventListener("click",function(){var c=cred();if(!c[0]||c[1].length<6){toast("Escribe tu correo y una contraseña de al menos 6 caracteres");return;}auth.createUserWithEmailAndPassword(c[0],c[1]).catch(authErr);});
+  $("b-olvido").addEventListener("click",function(){var m=$("in-mail").value.trim();if(!m){toast("Escribe primero tu correo");return;}auth.sendPasswordResetEmail(m).then(function(){toast("Te he enviado un correo para cambiar la contraseña");},authErr);});
+  $("b-salir").addEventListener("click",function(){auth.signOut().catch(authErr);});
+  window.addEventListener("online",checkReady);window.addEventListener("offline",checkReady);
+  pintaCuenta();
+}
+$("bk-copiar").addEventListener("click",function(){
+  var code=JSON.stringify(S);
+  function manual(){$("in-bk").value=code;$("in-bk").focus();$("in-bk").select();toast("Copia el texto del recuadro");}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(function(){toast("Progreso copiado. Pégalo en el otro dispositivo");},manual);else manual();
+});
+$("f-bk").addEventListener("submit",function(e){
+  e.preventDefault();var raw=$("in-bk").value.trim();if(!raw)return;
+  try{var o=JSON.parse(raw);if(!o||typeof o!=="object"||!o.stats)throw 0;
+    ["hiragana","katakana","kanji","stats","vocab","notes","packs"].forEach(function(k){S[k]=(o[k]&&typeof o[k]==="object")?o[k]:(k==="stats"?{xp:0,streak:0,last:0,dayXp:0,day:0}:{});});
+    applyPacks();saveLocal();$("in-bk").value="";refresh();toast("Progreso cargado");
+  }catch(err){toast("Ese código no es válido. Cópialo entero otra vez");}
+});
+$("in-clase").value="";
+pintaRo();startLocal();
+if(window.NIHONGO_FB&&window.NIHONGO_FB.apiKey&&window.firebase){try{initCloud(window.NIHONGO_FB);}catch(e){setEstado("No se pudo iniciar la sincronización: "+(e&&e.message||e));}}else pintaCuenta();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+})();
+</script>
+</body>
+</html>

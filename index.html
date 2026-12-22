@@ -959,7 +959,8 @@ var toastT;function toast(m){var t=$("toast");t.textContent=m;t.hidden=false;cle
 function guard(){if(canEdit())return true;toast(navigator.onLine===false?"Conéctate a internet una vez para descargar tu progreso":"Todavía estoy cargando tu progreso");return false;}
 
 /* ---------- Guardado ---------- */
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+function lsKey(){return (typeof CLOUD!=="undefined"&&CLOUD&&CLOUD.user)?LS+":"+CLOUD.user.uid:LS;}
+function saveLocal(){try{localStorage.setItem(lsKey(),JSON.stringify(S));}catch(e){}}
 function saveErr(e){toast(e&&e.code==="quota_exceeded"?"No queda espacio para guardar más":"No se pudo guardar. Revisa la conexión");}
 function saveDoc(name){
   if(mode==="local"){saveLocal();return;}
@@ -992,6 +993,7 @@ function newId(p){return p+Date.now().toString(36)+Math.random().toString(36).sl
 function count(o){var n=0;for(var k in o)n++;return n;}
 function visto(d,it){return !!(it.v||it.b>0||it.w>0)||(d!=="vocab"&&!it.p);}
 function dueCount(mas){var t=today()+(mas||0),n=0;["hiragana","katakana","kanji","vocab"].forEach(function(d){var o=S[d];for(var k in o)if(visto(d,o[k])&&(o[k].d||0)<=t)n++;});return n;}
+function cuentaV(d){var n=0,o=S[d];for(var k in o)if(visto(d,o[k]))n++;return n;}
 function vistos(){var n=0;["hiragana","katakana","kanji","vocab"].forEach(function(d){var o=S[d];for(var k in o)if(visto(d,o[k]))n++;});return n;}
 function renderTop(){
   var st=S.stats;
@@ -2104,8 +2106,8 @@ function verResumen(){
   var y=anio(),a=new Date().getFullYear(),st=S.stats,pct=y.n?Math.round(y.ok/y.n*100):0;
   function c(v,l){return "<div><b class=\"num\">"+v+"</b><span>"+l+"</span></div>";}
   $("quiz").innerHTML="<div class=\"card wrapy\">"+nigi("fiesta",110,true)+"<h2>Tu "+a+" en japonés</h2><p class=\"sub\">Esto es lo que has hecho este año con Nigi.</p><div class=\"wgrid\">"
-    +c(y.dias,"días practicados")+c(y.xp,"puntos")+c(y.ses,"sesiones")+c(pct+" %","de acierto")+c(Math.max(y.best||0,st.streak||0),"mejor racha")+c(count(S.vocab),"palabras en tu lista")
-    +c(count(S.hiragana)+count(S.katakana),"kana marcados")+c(count(S.kanji),"kanji marcados")+c(y.lec||0,"lecciones hechas")+c(y.gem||0,"gemas ganadas")
+    +c(y.dias,"días practicados")+c(y.xp,"puntos")+c(y.ses,"sesiones")+c(pct+" %","de acierto")+c(Math.max(y.best||0,st.streak||0),"mejor racha")+c(cuentaV("vocab"),"palabras practicadas")
+    +c(count(S.hiragana)+count(S.katakana),"kana marcados")+c(cuentaV("kanji"),"kanji aprendidos")+c(y.lec||0,"lecciones hechas")+c(y.gem||0,"gemas ganadas")
     +"</div><p class=\"sub\">Nivel "+nivel(st.xp)+" · "+nombreNivel(nivel(st.xp))+". Los días, sesiones y gemas se cuentan desde el 22 de diciembre de 2026.</p><button type=\"button\" class=\"btn g\" data-share-anio>Compartir mi resumen</button><button type=\"button\" class=\"btn g\" data-volver>Volver</button></div>";
   go("quiz");
 }
@@ -2179,12 +2181,12 @@ function compartir(o){
   im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(nigi("fiesta",540,false,null,true).replace("<svg ","<svg xmlns=\"http://www.w3.org/2000/svg\" "));
 }
 function miles(n){return String(n||0).replace(/\B(?=(\d{3})+(?!\d))/g,".");}
-function pie(){var st=S.stats,n=rachaViva()?(st.streak||0):0,nv=nivel(st.xp);return ["Racha de "+n+(n===1?" día":" días"),"Nivel "+nv+" · "+nombreNivel(nv),miles(st.xp)+" puntos",count(S.vocab)+" palabras"];}
+function pie(){var st=S.stats,n=rachaViva()?(st.streak||0):0,nv=nivel(st.xp);return ["Racha de "+n+(n===1?" día":" días"),"Nivel "+nv+" · "+nombreNivel(nv),miles(st.xp)+" puntos",cuentaV("vocab")+" palabras"];}
 document.addEventListener("click",function(e){
   var t=e.target,l=t.closest("[data-logro]");
   if(l){compartir({tipo:"logro",grande:l.dataset.logro,banda:"Logro desbloqueado",chips:pie()});return;}
   if(t.closest("[data-share-racha]")){var n=rachaViva()?(S.stats.streak||0):0;compartir({tipo:"racha",num:n,banda:n===1?"día de racha":"días de racha",semana:true,chips:pie().slice(1,3).concat(["Récord: "+Math.max(S.stats.best||0,n)+" días"])});return;}
-  if(t.closest("[data-share-anio]")){var y=anio();compartir({tipo:"anio",num:y.dias||0,banda:((y.dias||0)===1?"día":"días")+" de japonés en "+new Date().getFullYear(),chips:[miles(y.xp)+" puntos · "+(y.ses||0)+" sesiones",(y.n?Math.round(y.ok/y.n*100):0)+" % de acierto","Mejor racha: "+Math.max(y.best||0,S.stats.streak||0)+" días",count(S.vocab)+" palabras"]});return;}
+  if(t.closest("[data-share-anio]")){var y=anio();compartir({tipo:"anio",num:y.dias||0,banda:((y.dias||0)===1?"día":"días")+" de japonés en "+new Date().getFullYear(),chips:[miles(y.xp)+" puntos · "+(y.ses||0)+" sesiones",(y.n?Math.round(y.ok/y.n*100):0)+" % de acierto","Mejor racha: "+Math.max(y.best||0,S.stats.streak||0)+" días",cuentaV("vocab")+" palabras"]});return;}
   if(t.id==="ov-x"||t.id==="ov"){$("ov").hidden=true;return;}
   if(t.id==="ov-share"&&ovFile){try{navigator.share({files:[ovFile]}).catch(function(err){if(!err||err.name!=="AbortError")toast("No se pudo abrir el menú de compartir. Guarda la imagen manteniéndola pulsada");});}catch(err){toast("Guarda la imagen manteniéndola pulsada");}}
 });
@@ -2203,7 +2205,7 @@ function iconoNivel(n,px){var k=Math.min(n,NIV.length),s=px||32;return '<span cl
 function basicos(deck,idx){var n=0;ROWS.slice(0,10).forEach(function(r){Array.from(r[idx]).forEach(function(c){if(S[deck][c])n++;});});return n;}
 function logros(){
   var st=S.stats,t=today(),dx=st.day===t?(st.dayXp||0):0,best=Math.max(st.best||0,st.last>=t-1?(st.streak||0):0),xp=st.xp||0,nv=nivel(xp);
-  var pal=count(S.vocab),kj=count(S.kanji),hi=basicos("hiragana",1),ka=basicos("katakana",2),hiT=count(S.hiragana),kaT=count(S.katakana);
+  var pal=cuentaV("vocab"),kj=cuentaV("kanji"),hi=basicos("hiragana",1),ka=basicos("katakana",2),hiT=count(S.hiragana),kaT=count(S.katakana);
   var p=st.path||{},ex=st.exam||{},own=Object.keys(st.own||{}).length,lec=Object.keys(p).length,ses=st.ses||0,gt=st.gt||0,perf=st.perf||0;
   function c1(){return RUTA.filter(function(x){return !x.req&&x.extra!=="examen";}).every(function(x){return p[x.id];});}
   function c2(){return RUTA.filter(function(x){return x.req&&x.extra!=="examen";}).every(function(x){return p[x.id];});}
@@ -2418,7 +2420,9 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-trai
 function setEstado(m){var e=$("estado");if(m){e.textContent=m;e.hidden=false;}else e.hidden=true;}
 function startLocal(){
   mode="local";
-  try{var raw=localStorage.getItem(LS);if(raw){var o=JSON.parse(raw);["hiragana","katakana","kanji","stats","vocab","notes","packs"].forEach(function(k){if(o&&o[k]&&typeof o[k]==="object")S[k]=o[k];});}}catch(e){}
+  try{
+    if(!localStorage.getItem("nihongo-split")){var hubo=false,i;for(i=0;i<localStorage.length;i++)if(/^nihongo-fb-ok-/.test(localStorage.key(i)||""))hubo=true;if(hubo)localStorage.removeItem(LS);localStorage.setItem("nihongo-split","1");}
+    var raw=localStorage.getItem(LS);if(raw){var o=JSON.parse(raw);["hiragana","katakana","kanji","stats","vocab","notes","packs"].forEach(function(k){if(o&&o[k]&&typeof o[k]==="object")S[k]=o[k];});}}catch(e){}
   S.stats=normStats(S.stats);
   applyPacks();
   setEstado("");refresh();
@@ -2459,8 +2463,10 @@ function primeraSync(local0){
   packsNube();saveLocal();
 }
 function startCloud(user){
-  var fs=firebase.firestore(),base="users/"+user.uid+"/",local0=null,flag="nihongo-fb-ok-"+user.uid;
-  try{local0=JSON.parse(localStorage.getItem(LS)||"null");}catch(e){}
+  var fs=firebase.firestore(),base="users/"+user.uid+"/",local0=null,flag="nihongo-fb-ok-"+user.uid,cache=null;
+  try{cache=JSON.parse(localStorage.getItem(LS+":"+user.uid)||"null");}catch(e){}
+  /* cada cuenta empieza de cero: nunca hereda lo que hubiera en el dispositivo */
+  ["hiragana","katakana","kanji","stats","vocab","notes","packs"].forEach(function(k){S[k]=(cache&&cache[k]&&typeof cache[k]==="object")?cache[k]:vacio(k);});S.stats=normStats(S.stats);
   try{syncedOnce=localStorage.getItem(flag)==="1";}catch(e){}
   CLOUD={user:user};
   db={doc:function(q){return fs.doc(base+q);},collection:function(q){return fs.collection(base+q);}};
@@ -2519,7 +2525,7 @@ function initCloud(cfg){
   auth.onAuthStateChanged(function(u){
     authSabido=true;
     if(u){try{if(u.email)localStorage.setItem("nihongo-mail",u.email);}catch(e){}if(!CLOUD)startCloud(u);}
-    else if(CLOUD){location.reload();return;}
+    else if(CLOUD){try{localStorage.removeItem(LS+":"+CLOUD.user.uid);}catch(e){}location.reload();return;}
     pintaCuenta();
   });
   try{auth.getRedirectResult().catch(authErr);}catch(e){}

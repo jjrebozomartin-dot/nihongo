@@ -1,6 +1,6 @@
 // Nihongo N5: guarda la app para usarla sin conexión. Con conexión siempre coge la versión más nueva.
-var CACHE = "nihongo-n5-v4";
-var FILES = ["./", "index.html", "config.js", "firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js", "manifest.webmanifest", "nigi-180.png", "nigi-192.png", "nigi-512.png", "g.png"];
+var CACHE = "nihongo-n5-v5";
+var FILES = ["./", "index.html", "config.js", "firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js", "manifest.webmanifest", "nigi-180.png", "nigi-192.png", "nigi-512.png", "g2.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
 });

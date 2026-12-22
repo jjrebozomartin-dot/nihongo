@@ -93,7 +93,7 @@ main{flex:1;overflow-y:auto;padding:16px 16px 24px}
       <div id="login-nigi" style="align-self:center" aria-hidden="true"></div>
       <h2 class="lt">Nihongo N5</h2>
       <div class="card">
-        <button class="btn g" type="button" id="b-google"><img src="g.png" alt="" width="24" height="24">Continuar con Google</button>
+        <button class="btn g" type="button" id="b-google"><img src="g2.png" alt="" width="24" height="24">Continuar con Google</button>
         <div class="osep">o con correo y contraseña</div>
         <form class="form" id="f-login">
           <label for="in-mail">Correo
@@ -1387,7 +1387,7 @@ function pronCards(){
 }
 /* ---------- Romaji visible u oculto ---------- */
 var showRo=true;try{showRo=localStorage.getItem("nihongo-romaji")!=="0";}catch(e){}
-function roForzado(){return !!((Q&&Q.sinro&&!Q.done)||(M&&M.sinro));}
+function roForzado(){return !!((Q&&Q.sinro&&!Q.done&&!(Q.cards[Q.i]&&Q.cards[Q.i].type==="lista"))||(M&&M.sinro));}
 function pintaRo(){
   var f=roForzado(),ver=showRo&&!f;
   document.body.classList.toggle("sinro",!ver);
@@ -1536,10 +1536,10 @@ function startStep(i){
   if(p.extra==="part"){if(lvl===1)cards.push({type:"chuleta"});cards=cards.concat(partCards());for(j=0;j<mas*3;j++)cards.push(j%2?cardNoTo():cardPart());}
   if(p.extra==="todo2"){shuffle(ids("c2v",1,35).filter(function(k){return S.vocab[k];})).slice(0,5+mas).forEach(function(k){var lc=listenVocab(k);if(lc)cards.push(lc);});for(j=0;j<3+mas;j++)cards.push(cardPart());for(j=0;j<3+mas;j++)cards.push(cardNoTo());cards.push(cardMo());}
   if(p.extra==="todo"){for(j=0;j<4+mas;j++)cards.push(cardSitu());for(j=0;j<3+mas;j++)cards.push(cardGram());for(j=0;j<3+mas;j++)cards.push(cardBuild());for(j=0;j<2+mas;j++)cards.push(cardRead());shuffle(cards);}
-  if(lvl>1)shuffle(cards);
+  if(lvl>1){shuffle(cards);if(have.length)cards.unshift({type:"lista",ids:have,t:p.t});}
   Q={cards:cards,i:0,ok:0,n:cards.length,xp:0,step:p.id,lvl:lvl,sinro:lvl>=3,restart:function(){startStep(i);}};
   go("quiz");renderCard();
-  if(lvl===2)toast("Nivel 2 de 3: sin lista de repaso y más de memoria");
+  if(lvl===2)toast("Nivel 2 de 3: repasa la lista y luego, de memoria");
   else if(lvl===3)toast(hechas>=3?"Lección dorada: repaso en difícil, sin romaji":"Nivel 3 de 3: sin romaji. Saca un 80 % y pasa a dorado");
 }
 /* ---------- Cuentos, llamadas con Nigi y trazado libre ---------- */

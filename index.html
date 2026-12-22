@@ -29,7 +29,7 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .num{font-variant-numeric:tabular-nums}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*:not(.ng-a),*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -211,6 +211,36 @@ main{flex:1;overflow-y:auto;padding:16px 16px 24px}
 .tile{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:7px 12px;font-family:var(--display);font-weight:700;font-size:18px;box-shadow:0 2px 0 var(--line);display:flex;flex-direction:column;align-items:center;line-height:1.25}
 .tile small{font-family:var(--body);font-weight:400;font-size:12px;color:var(--muted)}
 .tile.used{visibility:hidden}
+.nigi{overflow:visible}
+.nigi .ng-c{animation:ng-vive 3s ease-in-out infinite;transform-origin:60px 108px}
+@keyframes ng-vive{0%,100%{transform:translateY(0) rotate(-2.5deg) scale(1,1)}25%{transform:translateY(-5px) rotate(0deg) scale(.98,1.03)}50%{transform:translateY(0) rotate(2.5deg) scale(1.03,.97)}75%{transform:translateY(-5px) rotate(0deg) scale(.98,1.03)}}
+.nigi .ng-s{animation:ng-sombra 1.5s ease-in-out infinite;transform-origin:60px 113px}
+@keyframes ng-sombra{0%,100%{transform:scaleX(1);opacity:.16}50%{transform:scaleX(.8);opacity:.09}}
+.nigi .ng-mira{animation:ng-mira 7s ease-in-out infinite}
+@keyframes ng-mira{0%,30%,100%{transform:translateX(0)}36%,52%{transform:translateX(2.5px)}58%,74%{transform:translateX(-2.5px)}80%{transform:translateX(0)}}
+.nigi .ng-o{animation:ng-parp2 3.4s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ng-parp2{0%,44%,50%,56%,62%,100%{transform:scaleY(1)}47%,59%{transform:scaleY(.08)}}
+.nigi .ng-mej{animation:ng-mej 3s ease-in-out infinite}
+@keyframes ng-mej{0%,100%{opacity:.6}50%{opacity:.95}}
+.nigi .ng-bl{transform-origin:30px 78px}.nigi .ng-br{transform-origin:90px 78px}
+.nigi.feliz .ng-br{animation:ng-saluda 4s ease-in-out infinite}
+@keyframes ng-saluda{0%,50%,100%{transform:rotate(0)}58%{transform:rotate(-42deg)}66%{transform:rotate(-16deg)}74%{transform:rotate(-42deg)}82%{transform:rotate(-16deg)}90%{transform:rotate(0)}}
+.nigi.feliz .ng-bl{animation:ng-brazo 3s ease-in-out infinite}
+@keyframes ng-brazo{0%,100%{transform:rotate(0)}50%{transform:rotate(8deg)}}
+.nigi.fiesta .ng-c{animation:ng-fiesta .62s ease-in-out infinite}
+@keyframes ng-fiesta{0%,100%{transform:translateY(0) scale(1.05,.94)}45%{transform:translateY(-12px) scale(.96,1.05) rotate(-3deg)}70%{transform:translateY(-10px) scale(.97,1.04) rotate(3deg)}}
+.nigi.fiesta .ng-s{animation:ng-sombra .62s ease-in-out infinite}
+.nigi.fiesta .ng-br{animation:ng-arr .31s ease-in-out infinite alternate}.nigi.fiesta .ng-bl{animation:ng-arl .31s ease-in-out infinite alternate}
+@keyframes ng-arr{from{transform:rotate(-48deg)}to{transform:rotate(-78deg)}}
+@keyframes ng-arl{from{transform:rotate(48deg)}to{transform:rotate(78deg)}}
+.nigi.triste .ng-c{animation:ng-pena 3.6s ease-in-out infinite}
+@keyframes ng-pena{0%,100%{transform:translateY(2px) rotate(-3deg) scale(1.02,.97)}50%{transform:translateY(3px) rotate(3deg) scale(1.03,.96)}}
+.nigi.triste .ng-br{transform:rotate(14deg)}.nigi.triste .ng-bl{transform:rotate(-14deg)}
+.nigi.sueno .ng-c{animation:ng-duerme 4.5s ease-in-out infinite}
+@keyframes ng-duerme{0%,100%{transform:rotate(-5deg) scale(1,1)}50%{transform:rotate(-7deg) scale(1.04,.96)}}
+.nigi.toque .ng-c{animation:ng-fiesta .5s ease-in-out 3}
+#saludo .nigi{cursor:pointer}
+
 .nigi .ng-c{animation:ng-resp 2.6s ease-in-out infinite;transform-origin:60px 106px}
 @keyframes ng-resp{0%,100%{transform:scale(1,1)}50%{transform:scale(1.035,.965)}}
 .nigi .ng-o{animation:ng-parp 4.2s infinite;transform-box:fill-box;transform-origin:center}
@@ -1514,13 +1544,14 @@ var SLOTS=[["cabeza","Cabeza"],["cara","Cara"],["cuello","Cuello"],["mano","En l
 function eqObj(){var e=S.stats&&S.stats.eq;return (e&&typeof e==="object")?e:{};}
 function nigi(humor,px,salta,eqOver){
   var eq=eqOver||eqObj(),ojos,boca,extra="";
-  if(humor==="triste"){ojos='<path d="M41 60q5 5 10 0M69 60q5 5 10 0" fill="none" stroke="#172033" stroke-width="3.5" stroke-linecap="round"/>';boca='<path d="M52 76q8-7 16 0" fill="none" stroke="#172033" stroke-width="3.5" stroke-linecap="round"/><path class="ng-lag" d="M80 64q3 6 0 9q-3-3 0-9z" fill="#5aa9e6"/>';}
-  else if(humor==="sueno"){ojos='<path d="M41 59h10M69 59h10" stroke="#172033" stroke-width="3.5" stroke-linecap="round"/>';boca='<circle cx="60" cy="73" r="4" fill="#172033"/>';extra='<g class="ng-z" fill="#5b6780" font-weight="700"><text x="92" y="30" font-size="16">z</text><text x="102" y="18" font-size="11">z</text></g>';}
-  else if(humor==="fiesta"){ojos='<path d="M41 60q5-8 10 0M69 60q5-8 10 0" fill="none" stroke="#172033" stroke-width="3.5" stroke-linecap="round"/>';boca='<path d="M50 68q10 14 20 0z" fill="#172033"/>';extra='<g class="ng-conf"><circle cx="12" cy="24" r="4" fill="#e3a008"/><circle cx="110" cy="30" r="4" fill="#d4432c"/><circle cx="20" cy="50" r="3" fill="#19a7b8"/><circle cx="106" cy="56" r="3" fill="#1b8556"/><rect x="4" y="70" width="6" height="6" fill="#f6a5c0"/><rect x="112" y="8" width="6" height="6" fill="#86a2f2"/></g>';}
+  if(humor==="triste"){ojos='<path d="M41 60q5 5 10 0M69 60q5 5 10 0" fill="none" stroke="#172033" stroke-width="3.5" stroke-linecap="round"/>';boca='<path d="M52 76q8-7 16 0" fill="none" stroke="#172033" stroke-width="3.5" stroke-linecap="round"/><path class="ng-lag ng-a" d="M80 64q3 6 0 9q-3-3 0-9z" fill="#5aa9e6"/>';}
+  else if(humor==="sueno"){ojos='<path d="M41 59h10M69 59h10" stroke="#172033" stroke-width="3.5" stroke-linecap="round"/>';boca='<circle cx="60" cy="73" r="4" fill="#172033"/>';extra='<g class="ng-z ng-a" fill="#5b6780" font-weight="700"><text x="92" y="30" font-size="16">z</text><text x="102" y="18" font-size="11">z</text></g>';}
+  else if(humor==="fiesta"){ojos='<path d="M41 60q5-8 10 0M69 60q5-8 10 0" fill="none" stroke="#172033" stroke-width="3.5" stroke-linecap="round"/>';boca='<path d="M50 68q10 14 20 0z" fill="#172033"/>';extra='<g class="ng-conf ng-a"><circle cx="12" cy="24" r="4" fill="#e3a008"/><circle cx="110" cy="30" r="4" fill="#d4432c"/><circle cx="20" cy="50" r="3" fill="#19a7b8"/><circle cx="106" cy="56" r="3" fill="#1b8556"/><rect x="4" y="70" width="6" height="6" fill="#f6a5c0"/><rect x="112" y="8" width="6" height="6" fill="#86a2f2"/></g>';}
   else{ojos='<circle cx="46" cy="58" r="5" fill="#172033"/><circle cx="74" cy="58" r="5" fill="#172033"/><circle cx="47.5" cy="56.5" r="1.6" fill="#fff"/><circle cx="75.5" cy="56.5" r="1.6" fill="#fff"/>';boca='<path d="M52 68q8 8 16 0" fill="none" stroke="#172033" stroke-width="3.5" stroke-linecap="round"/>';}
-  var det="",del="";
-  ["cuello","cabeza","cara","mano"].forEach(function(sl){var a=ACC[eq[sl]];if(a){if(a.b)det+=a.v;else del+=a.v;}});
-  return '<svg class="nigi '+humor+(salta?" salta":"")+'" viewBox="-6 -8 132 128" width="'+px+'" height="'+px+'" aria-hidden="true">'+extra+'<g class="ng-c">'+det+'<path d="M60 12c12 0 20 10 36 48 12 28 8 46-36 46s-48-18-36-46c16-38 24-48 36-48z" fill="#fff" stroke="#c9d1e0" stroke-width="3"/><path d="M36 80h48v24q-24 5-48 0z" fill="#1f2a3a"/><circle cx="37" cy="69" r="5" fill="#f7a59a" opacity=".75"/><circle cx="83" cy="69" r="5" fill="#f7a59a" opacity=".75"/><g class="ng-o">'+ojos+'</g>'+boca+del+'</g></svg>';
+  var det="",del="",mano="";
+  ["cuello","cabeza","cara","mano"].forEach(function(sl){var a=ACC[eq[sl]];if(a){if(sl==="mano")mano+=a.v;else if(a.b)det+=a.v;else del+=a.v;}});
+  var brazo='fill="#fff" stroke="#c9d1e0" stroke-width="3"';
+  return '<svg class="nigi '+humor+(salta?" salta":"")+'" viewBox="-6 -8 132 128" width="'+px+'" height="'+px+'" aria-hidden="true">'+extra+'<ellipse class="ng-s ng-a" cx="60" cy="113" rx="30" ry="4.500" fill="#000" opacity=".16"/><g class="ng-c ng-a">'+det+'<g class="ng-bl ng-a"><ellipse cx="19" cy="80" rx="12" ry="7" transform="rotate(-32 19 80)" '+brazo+'/></g><g class="ng-br ng-a"><ellipse cx="101" cy="80" rx="12" ry="7" transform="rotate(32 101 80)" '+brazo+'/>'+mano+'</g><path d="M60 12c12 0 20 10 36 48 12 28 8 46-36 46s-48-18-36-46c16-38 24-48 36-48z" fill="#fff" stroke="#c9d1e0" stroke-width="3"/><path d="M36 80h48v24q-24 5-48 0z" fill="#1f2a3a"/><g class="ng-mej ng-a"><circle cx="37" cy="69" r="5" fill="#f7a59a"/><circle cx="83" cy="69" r="5" fill="#f7a59a"/></g><g class="ng-mira ng-a"><g class="ng-o ng-a">'+ojos+'</g></g>'+boca+del+'</g></svg>';
 }
 var TIENDA=[
 {id:"freeze",cat:"pot",t:"Protector de racha",d:"Si un día no practicas, tu racha no se rompe. Puedes guardar 2.",p:100},
@@ -1609,9 +1640,11 @@ function renderTienda(){
   else if(viva){msg=hora>=20?"¡Que se acaba el día! Una ronda rápida y salvas la racha de "+n+".":"Hoy aún no has practicado. ¡A por el día "+(n+1)+"!";humor=hora>=20?"triste":"feliz";}
   else{msg="Se rompió la racha. No pasa nada: hoy empezamos otra.";humor="triste";}
   if((st.x2||0)>Date.now())msg+=" Doble de puntos activo.";
-  $("saludo").innerHTML=nigi(humor,84)+'<div class="bocadillo">'+esc(msg)+'</div>';
+  $("saludo").innerHTML=nigi(humor,100)+'<div class="bocadillo">'+esc(msg)+'</div>';
   renderCal();
 }
+var NIGIDICE=["こんにちは！ ¿Echamos una ronda?","げんき ですか。 Yo, con ganas de practicar.","¡Eh, cosquillas! Venga, una lección y te dejo.","ありがとうございます por venir hoy.","Hoy toca japonés. いただきます… digo, ¡a estudiar!","Si practicas un poco cada día, el N5 cae solo.","またね… ¡pero no te vayas todavía!"];
+document.addEventListener("click",function(e){var n=e.target.closest("#saludo .nigi");if(!n)return;n.classList.remove("toque");void n.getBoundingClientRect();n.classList.add("toque");var b=document.querySelector("#saludo .bocadillo");if(b)b.textContent=pick(NIGIDICE);});
 /* ---------- Calendario de racha ---------- */
 var calMes=0;
 var FUEGO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2.4 1.2-3.8 2.4-5 0 2.2.8 3.4 2 3.6C10.800 8.500 10 6 12 2z" fill="#f2711c"/><path d="M12 13c1.200 1.600 2.400 2.600 2.400 4.400a2.400 2.400 0 0 1-4.800 0c0-1.800 1.200-2.600 2.400-4.400z" fill="#ffd666"/></svg>';

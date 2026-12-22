@@ -1440,7 +1440,7 @@ function chuletaCard(c,h){
    +"<div class=\"item\"><div class=\"txt\"><span class=\"jp\" lang=\"ja\">も</span> (mo) también, en el sitio de は<small>かれも スペインじん です · Él también es español</small></div></div>"
    +"<div class=\"item\"><div class=\"txt\"><span class=\"jp\" lang=\"ja\">と</span> (to) y<small>ねこ と いぬ · el gato y el perro</small></div></div>"
    +"<div class=\"item\"><div class=\"txt\"><span class=\"jp\" lang=\"ja\">の</span> (no) de, con el dueño delante<small>アナ の ねこ · el gato de Ana · わたしの = mi</small></div></div>"
-   +"</div><p class=\"sub\">Para las frases de la ficha: parte por la «y», dale la vuelta a cada trozo con の y júntalos con と.</p></div><button type=\"button\" class=\"btn\" id=\"q-sig\">Empezar los ejercicios</button>";
+   +"</div><p class=\"sub\">Para las frases de la ficha: parte por la «y», dale la vuelta a cada trozo con の y júntalos con と.</p></div><button type=\"button\" class=\"btn\" id=\"q-sig\">Empezar la lección</button>";
   $("quiz").innerHTML=h;
 }
 /* ---------- Tarjetas con dibujo ---------- */
@@ -1533,10 +1533,11 @@ function startStep(i){
   mez().slice(0,lvl===1?3:6).forEach(function(k){var lc=listenVocab(k);if(lc)cards.push(lc);});
   if(p.extra==="frases"){for(j=0;j<3+mas;j++)cards.push(cardBuild());for(j=0;j<1+mas;j++)cards.push(cardRead());}
   if(p.extra==="gram"){for(j=0;j<4+mas*2;j++)cards.push(cardGram());for(j=0;j<2+mas;j++)cards.push(cardBuild());}
-  if(p.extra==="part"){if(lvl===1)cards.push({type:"chuleta"});cards=cards.concat(partCards());for(j=0;j<mas*3;j++)cards.push(j%2?cardNoTo():cardPart());}
+  if(p.extra==="part"){cards=cards.concat(partCards());for(j=0;j<mas*3;j++)cards.push(j%2?cardNoTo():cardPart());}
   if(p.extra==="todo2"){shuffle(ids("c2v",1,35).filter(function(k){return S.vocab[k];})).slice(0,5+mas).forEach(function(k){var lc=listenVocab(k);if(lc)cards.push(lc);});for(j=0;j<3+mas;j++)cards.push(cardPart());for(j=0;j<3+mas;j++)cards.push(cardNoTo());cards.push(cardMo());}
   if(p.extra==="todo"){for(j=0;j<4+mas;j++)cards.push(cardSitu());for(j=0;j<3+mas;j++)cards.push(cardGram());for(j=0;j<3+mas;j++)cards.push(cardBuild());for(j=0;j<2+mas;j++)cards.push(cardRead());shuffle(cards);}
   if(lvl>1){shuffle(cards);if(have.length)cards.unshift({type:"lista",ids:have,t:p.t});}
+  if(p.extra==="part")cards.unshift({type:"chuleta"});
   Q={cards:cards,i:0,ok:0,n:cards.length,xp:0,step:p.id,lvl:lvl,sinro:lvl>=3,restart:function(){startStep(i);}};
   go("quiz");renderCard();
   if(lvl===2)toast("Nivel 2 de 3: repasa la lista y luego, de memoria");
@@ -1763,7 +1764,7 @@ function vocabRow(v,id,quitar){
 }
 function listaCard(c,h){
   var rows="";c.ids.forEach(function(k){if(S.vocab[k])rows+=vocabRow(S.vocab[k],k,false);});
-  h+="<div class=\"card repaso\"><h2>Repasa antes de empezar</h2><p class=\"sub\">"+esc(c.t)+": estas son todas las palabras de la lección. Léelas, toca el altavoz para oírlas y empieza cuando quieras.</p><div class=\"lista\">"+rows+"</div></div><button type=\"button\" class=\"btn\" id=\"q-sig\">Empezar los ejercicios</button>";
+  h+="<div class=\"card repaso\"><h2>Repasa antes de empezar</h2><p class=\"sub\">"+esc(c.t)+": estas son todas las palabras de la lección. Léelas, toca el altavoz para oírlas y empieza cuando quieras.</p><div class=\"lista\">"+rows+"</div></div><button type=\"button\" class=\"btn\" id=\"q-sig\">Empezar la lección</button>";
   $("quiz").innerHTML=h;
 }
 function teachCard(c,h){

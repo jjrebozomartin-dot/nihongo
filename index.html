@@ -885,6 +885,7 @@ button.logro.on::after{content:" ↗";color:var(--seal)}
     <p class="sub" id="aj-estado"></p>
     <div class="rofila"><span>Romaji en los ejercicios</span><button type="button" class="rob" data-ro></button></div>
     <div class="rofila"><span>Traducción en los cuentos</span><button type="button" class="rob" data-tr></button></div>
+    <div id="aj-w" hidden><label class="lab" for="aj-wc">Código del widget de racha</label><div class="rofila"><input class="in" id="aj-wc" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="nigi-…" style="flex:1;min-width:0"><button class="rob" type="button" id="aj-wg">Guardar</button></div></div>
     <button class="btn sec" type="button" id="aj-pass" hidden>Cambiar la contraseña</button>
     <button class="btn sec" type="button" id="aj-entrar" hidden>Entrar con mi cuenta</button>
     <button class="btn-salir" type="button" id="aj-salir" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Cerrar sesión</button>
@@ -1055,12 +1056,28 @@ function resetSiToca(){
   if(Q||(typeof M!=="undefined"&&M)||!canEdit()||(S.stats.rst||0)>=RESET)return;
   if(mode==="db"&&typeof todoVisto==="function"&&!todoVisto())return; /* en la nube, solo con datos recién leídos del servidor */
   var habia=(S.stats.xp||0)>0||count(S.hiragana)>0||count(S.katakana)>0||count(S.kanji)>0;
-  S.stats=normStats({rst:RESET});S.hiragana={};S.katakana={};S.kanji={};
+  S.stats=normStats({rst:RESET,wc:S.stats.wc||""});S.hiragana={};S.katakana={};S.kanji={};
   ["hiragana","katakana","kanji","stats"].forEach(function(n){saveDoc(n);});
   if(habia)toast("La app se ha reiniciado: todo empieza de cero");
 }
+/* ---------- Widget de racha del iPhone/iPad: la app publica un resumen que el widget lee ---------- */
+var wUlt="",wCola="",wT=null,wAviso=false;
+try{var wq=/[?&]w=([a-z0-9-]{8,40})(&|$)/i.exec(location.search);if(wq)localStorage.setItem("nihongo-wpend",wq[1].toLowerCase());}catch(e){}
+function diaTxt(d){return new Date(d*864e5).toISOString().slice(0,10);}
+function publicaWidget(){
+  if(mode!=="db"||typeof CLOUD==="undefined"||!CLOUD||!CLOUD.user||!canEdit()||!todoVisto())return;
+  var st=S.stats,pend=null;
+  try{pend=localStorage.getItem("nihongo-wpend");if(pend){localStorage.removeItem("nihongo-wpend");if(st.wc!==pend){st.wc=pend;saveDoc("stats");toast("Widget de racha conectado");}}}catch(e){}
+  var code=st.wc;if(!code)return;
+  var t=today(),d={},k;for(k=t-34;k<=t;k++)if(st.cal&&st.cal[k])d[diaTxt(k)]=st.cal[k];
+  var j=JSON.stringify({r:rachaViva()?(st.streak||0):0,m:Math.max(st.best||0,st.streak||0),u:st.last?diaTxt(st.last+(st.fz||0)):"",p:st.last?diaTxt(st.last):"",f:st.fz||0,d:d});
+  if(j===wUlt||j===wCola)return;
+  wCola=j;clearTimeout(wT);wT=setTimeout(function(){
+    try{firebase.firestore().doc("widget/"+code).set({j:j,t:Date.now()}).then(function(){wUlt=j;wCola="";},function(e){wCola="";if(e&&e.code==="permission-denied"&&!wAviso){wAviso=true;toast("El widget todavía no puede leer tu racha: faltan las reglas nuevas en Firebase");}});}catch(e){}
+  },800);
+}
 function refresh(){
-  resetSiToca();
+  resetSiToca();publicaWidget();
   renderTop();
   if(Q)return;
   renderHoy();renderKana();renderKanji();renderClase();
@@ -1265,10 +1282,12 @@ function abrirAjustes(){
   var fb=!!(window.NIHONGO_FB&&window.firebase),u=usuarioFb(),conPass=!!(u&&(u.providerData||[]).some(function(p){return p.providerId==="password";}));
   $("aj-estado").textContent=u?("Sesión iniciada como "+(u.email||"tu cuenta")+((u.providerData||[]).some(function(p){return p.providerId==="google.com";})&&!conPass?" (con Google)":"")+". Tu progreso se guarda solo y se ve en todos tus dispositivos."):fb?"Ahora mismo estás sin cuenta: el progreso se queda solo en este dispositivo.":window.claude?"Aquí el progreso se guarda con tu cuenta de Claude. La cuenta con correo y contraseña es la de la app instalada en el iPhone o el iPad.":"El progreso se guarda en este dispositivo.";
   $("aj-pass").hidden=!conPass;$("aj-salir").hidden=!u;$("aj-entrar").hidden=!(fb&&!u);
+  $("aj-w").hidden=!u;$("aj-wc").value=S.stats.wc||"";
   pintaRo();pintaTr();$("ov3").hidden=false;
 }
 $("b-aj").addEventListener("click",abrirAjustes);
 $("aj-x").addEventListener("click",function(){$("ov3").hidden=true;});
+$("aj-wg").addEventListener("click",function(){if(!guard())return;var c=$("aj-wc").value.trim().toLowerCase();if(c&&!/^[a-z0-9-]{8,40}$/.test(c)){toast("Ese código no vale: cópialo tal cual");return;}S.stats.wc=c;saveDoc("stats");wUlt="";wCola="";publicaWidget();toast(c?"Widget de racha conectado":"Widget desconectado");});
 $("ov3").addEventListener("click",function(e){if(e.target===this)this.hidden=true;});
 $("aj-pass").addEventListener("click",function(){var u=usuarioFb();if(!u||!u.email)return;firebase.auth().sendPasswordResetEmail(u.email).then(function(){toast("Te he enviado un correo a "+u.email+" para cambiar la contraseña");},function(){toast("No he podido enviar el correo. Revisa la conexión");});});
 $("aj-salir").addEventListener("click",function(){$("ov3").hidden=true;var b=$("b-salir");if(b)b.click();});

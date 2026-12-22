@@ -1225,10 +1225,10 @@ document.addEventListener("click",function(e){
   showTr=!showTr;try{localStorage.setItem("nihongo-trad",showTr?"1":"0");}catch(x){}
   pintaTr();if(M&&M.tipo==="cuento")pintaCuento(false);
 });
-function usuarioFb(){try{return (window.NIHONGO_FB&&window.firebase&&firebase.apps&&firebase.apps.length)?firebase.auth().currentUser:null;}catch(e){return null;}}
+function usuarioFb(){try{if(typeof CLOUD!=="undefined"&&CLOUD&&CLOUD.user)return CLOUD.user;}catch(e){}try{return (window.NIHONGO_FB&&window.firebase&&firebase.apps&&firebase.apps.length)?firebase.auth().currentUser:null;}catch(e){return null;}}
 function abrirAjustes(){
   var fb=!!(window.NIHONGO_FB&&window.firebase),u=usuarioFb(),conPass=!!(u&&(u.providerData||[]).some(function(p){return p.providerId==="password";}));
-  $("aj-estado").textContent=u?("Sesión iniciada como "+(u.email||"tu cuenta")+(conPass?"":" (con Google)")+". Tu progreso se guarda solo y se ve en todos tus dispositivos."):fb?"Ahora mismo estás sin cuenta: el progreso se queda solo en este dispositivo.":window.claude?"Aquí el progreso se guarda con tu cuenta de Claude. La cuenta con correo y contraseña es la de la app instalada en el iPhone o el iPad.":"El progreso se guarda en este dispositivo.";
+  $("aj-estado").textContent=u?("Sesión iniciada como "+(u.email||"tu cuenta")+((u.providerData||[]).some(function(p){return p.providerId==="google.com";})&&!conPass?" (con Google)":"")+". Tu progreso se guarda solo y se ve en todos tus dispositivos."):fb?"Ahora mismo estás sin cuenta: el progreso se queda solo en este dispositivo.":window.claude?"Aquí el progreso se guarda con tu cuenta de Claude. La cuenta con correo y contraseña es la de la app instalada en el iPhone o el iPad.":"El progreso se guarda en este dispositivo.";
   $("aj-pass").hidden=!conPass;$("aj-salir").hidden=!u;$("aj-entrar").hidden=!(fb&&!u);
   pintaRo();pintaTr();$("ov3").hidden=false;
 }

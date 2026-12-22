@@ -93,7 +93,7 @@ main{flex:1;overflow-y:auto;padding:16px 16px 24px}
       <div id="login-nigi" style="align-self:center" aria-hidden="true"></div>
       <h2 class="lt">Nihongo N5</h2>
       <div class="card">
-        <button class="btn g" type="button" id="b-google">Continuar con Google</button>
+        <button class="btn g" type="button" id="b-google"><img src="g.png" alt="" width="24" height="24">Continuar con Google</button>
         <div class="osep">o con correo y contraseña</div>
         <form class="form" id="f-login">
           <label for="in-mail">Correo
@@ -115,23 +115,22 @@ main{flex:1;overflow-y:auto;padding:16px 16px 24px}
   <section class="view" id="v-hoy">
     <div class="wrap">
       <div class="card saludo" id="saludo"></div>
-      <div class="card hero">
-        <span class="big num" id="pendientes">0</span>
-        <div><h2>para repasar hoy</h2><p class="sub" id="pendientes-sub">Marca lo que ya sabes y empieza a practicar.</p></div>
+      <div class="card metac" id="metac">
+        <div class="anillo"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="a0" cx="60" cy="60" r="50"/><circle class="a1" id="meta-arc" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)"/></svg><div><b class="num" id="meta-txt">0</b><span>min</span></div></div>
+        <div class="metad"><h2>Meta de hoy</h2><span class="min"><b class="num" id="meta-txt2">0</b> de 30 min</span><div class="segs" id="meta-seg" aria-hidden="true"></div></div>
+        <i id="meta-bar" hidden></i><p id="hoy-stats" hidden></p>
       </div>
-      <button class="btn" id="practicar" type="button">Practicar 10 preguntas</button>
       <div class="card">
         <h2>Ruta de lecciones</h2>
         <p class="sub">Cada lección te enseña primero todas sus palabras y luego te las pregunta. Ve en orden o salta a la que necesites.</p>
         <button class="btn sec" type="button" id="ver-todo">Ver todas mis palabras antes de practicar</button>
         <div class="ruta" id="ruta"></div>
       </div>
-      <div class="card">
-        <h2>Meta de hoy</h2>
-        <div class="bar meta"><i id="meta-bar"></i></div>
-        <p class="sub"><span class="num" id="meta-txt">0</span> de 30 minutos de práctica. Cuenta el rato que pasas con ejercicios, cuentos, llamadas y trazando letras.</p>
-        <p class="sub" id="hoy-stats"></p>
+      <div class="card hero">
+        <span class="big num" id="pendientes">0</span>
+        <div><h2>para repasar hoy</h2><p class="sub" id="pendientes-sub">Marca lo que ya sabes y empieza a practicar.</p></div>
       </div>
+      <button class="btn" id="practicar" type="button">Practicar 10 preguntas</button>
     </div>
   </section>
 
@@ -859,6 +858,19 @@ button.logro.on::after{content:" ↗";color:var(--seal)}
 .top h1{flex:1 1 auto}.top h1 .nh{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}.top h1>span:last-child{flex:none}
 .top .aj{flex:none;width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(255,255,255,.2);color:#fff;display:grid;place-items:center;padding:0;overflow:hidden;cursor:pointer}
 .top .aj:active{transform:scale(.92)}
+.metac{flex-direction:row;align-items:center;gap:16px}
+.anillo{position:relative;width:104px;height:104px;flex:none}
+.anillo svg{width:100%;height:100%;display:block}
+.anillo .a0{fill:none;stroke:var(--soft);stroke-width:12}
+.anillo .a1{fill:none;stroke:var(--seal);stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset .6s}
+.anillo div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:2px}
+.anillo b{font-family:var(--display);font-weight:800;font-size:34px}.anillo span{font-size:12px;color:var(--muted)}
+.metad{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.metad .min{font-family:var(--display);font-weight:700;font-size:19px;color:var(--muted)}.metad .min b{color:var(--ink);font-size:24px}
+.segs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.segs i{height:10px;border-radius:5px;background:var(--soft)}.segs i.on{background:var(--seal)}
+.metac.ok .a1{stroke:#22b860}.metac.ok .segs i.on{background:#22b860}
+#b-google{display:flex;align-items:center;justify-content:center;gap:12px}#b-google img{width:24px;height:24px;display:block}
 .nv.nvn{border-radius:28%;overflow:hidden;background:hsl(var(--h) 58% 86%);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}.nv.nvn .nigi{display:block}
 .calcab{justify-content:center;gap:12px}
 .calcab>div:last-child{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:2px 10px;min-width:0}
@@ -993,7 +1005,7 @@ function renderHoy(){
   $("pendientes-sub").textContent=tot===0?"Marca en Kana lo que ya sabes y empieza a practicar.":(n===0?"Todo al día. Puedes practicar igualmente para reforzar.":"Entre letras, kanji y palabras que ya has aprendido.");
   $("practicar").textContent=tot===0?"Marcar mis primeras letras":"Practicar 10 preguntas";
   var dx=S.stats.day===today()?(S.stats.dayXp||0):0;
-  var sg=segHoy();$("meta-bar").style.width=Math.min(100,sg/META_S*100)+"%";$("meta-txt").textContent=Math.floor(sg/60);
+  var sg=segHoy();$("meta-bar").style.width=Math.min(100,sg/META_S*100)+"%";var mn=Math.min(30,Math.floor(sg/60));$("meta-txt").textContent=mn;$("meta-txt2").textContent=mn;$("meta-arc").style.strokeDashoffset=(314.16*(1-Math.min(1,sg/META_S))).toFixed(1)+"px";$("meta-arc").style.opacity=sg>0?1:0;$("metac").classList.toggle("ok",sg>=META_S);$("meta-seg").innerHTML=[1,2,3,4,5,6].map(function(q){return "<i"+(sg>=q*300?" class=\"on\"":"")+"></i>";}).join("");
   var h="";[["hiragana","Hiragana"],["katakana","Katakana"],["kanji","Kanji"],["vocab","Vocabulario"]].forEach(function(d){
     var c=count(S[d[0]]),T=TOTAL[d[0]];
     h+="<span>"+d[1]+"</span><div class=\"bar\"><i style=\"width:"+Math.min(100,c/T*100)+"%\"></i></div><span class=\"num\">"+c+" / "+T+"</span>";
@@ -2115,36 +2127,62 @@ function normStats(d){
 }
 /* ---------- Imágenes para compartir (historias de Instagram, 1080 x 1920) ---------- */
 var ovFile=null;
+var PALS={racha:{bg:"#ff4b2b",a:"#ffb800",b:"#7b2ff7",ink:"#1d0b33"},logro:{bg:"#00a884",a:"#ffe45c",b:"#ff5c8a",ink:"#06281f"},anio:{bg:"#5b2ee0",a:"#c6ff3d",b:"#ff5c8a",ink:"#160a3a"}};
 function compartir(o){
-  var W=1080,H=1920,cv=document.createElement("canvas");cv.width=W;cv.height=H;var x=cv.getContext("2d");
+  var W=1080,H=1920,cv=document.createElement("canvas");cv.width=W;cv.height=H;var x=cv.getContext("2d"),P=PALS[o.tipo]||PALS.logro,st=S.stats,k;
   var F='"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif';
-  var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#1c3278");g.addColorStop(0.6,"#4d74dc");g.addColorStop(1,"#d4432c");x.fillStyle=g;x.fillRect(0,0,W,H);
-  [[420,"rgba(255,255,255,.05)"],[340,"rgba(255,255,255,.07)"],[250,"rgba(255,120,95,.6)"]].forEach(function(c){x.fillStyle=c[1];x.beginPath();x.arc(W-110,230,c[0],0,Math.PI*2);x.fill();});
-  x.fillStyle="#fff";x.fillRect(90,150,96,64);x.fillStyle="#d4432c";x.beginPath();x.arc(138,182,19,0,Math.PI*2);x.fill();
-  x.fillStyle="#fff";x.textAlign="left";x.textBaseline="middle";x.font="800 54px "+F;x.fillText("Nihongo N5",210,184);
-  function lineas(t,font,y,lh,max){x.font=font;var ws=String(t).split(" "),l="",n=0;ws.forEach(function(w){var p=l?l+" "+w:w;if(x.measureText(p).width>max&&l){x.fillText(l,W/2,y+n*lh);n++;l=w;}else l=p;});if(l){x.fillText(l,W/2,y+n*lh);n++;}return y+n*lh;}
+  function rr(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
+  function banda(t,cx,cy,rot,bg,fg,size){x.save();x.translate(cx,cy);x.rotate(rot*Math.PI/180);x.font="800 "+size+"px "+F;var w=x.measureText(t).width+size*1.1,h=size*1.75;x.fillStyle=P.ink;rr(-w/2+10,-h/2+12,w,h,h/2);x.fill();x.fillStyle=bg;rr(-w/2,-h/2,w,h,h/2);x.fill();x.fillStyle=fg;x.textAlign="center";x.textBaseline="middle";x.fillText(t,0,size*0.06);x.restore();}
+  function pop(t,cx,cy,size,off){x.font="800 "+size+"px "+F;x.textAlign="center";x.textBaseline="alphabetic";x.fillStyle=P.ink;x.fillText(t,cx+off,cy+off);x.fillStyle="#fff";x.fillText(t,cx,cy);}
+  function parte(t,max,font){x.font=font;var ws=String(t).split(" "),l="",out=[];ws.forEach(function(w){var p=l?l+" "+w:w;if(x.measureText(p).width>max&&l){out.push(l);l=w;}else l=p;});if(l)out.push(l);return out;}
+  function estrella(cx,cy,r,c,rot){x.save();x.translate(cx,cy);x.rotate(rot||0);x.fillStyle=c;x.beginPath();for(var i=0;i<8;i++){var rad=i%2?r*0.38:r,an=i*Math.PI/4;x.lineTo(Math.cos(an)*rad,Math.sin(an)*rad);}x.closePath();x.fill();x.restore();}
+  function garabato(cx,cy,c,rot){x.save();x.translate(cx,cy);x.rotate(rot);x.strokeStyle=c;x.lineWidth=16;x.lineCap="round";x.beginPath();x.moveTo(-90,0);x.bezierCurveTo(-60,-60,-30,60,0,0);x.bezierCurveTo(30,-60,60,60,90,0);x.stroke();x.restore();}
+  /* fondo */
+  x.fillStyle=P.bg;x.fillRect(0,0,W,H);
+  x.save();x.translate(W/2,680);for(k=0;k<16;k++){x.rotate(Math.PI/8);x.fillStyle=k%2?"rgba(255,255,255,.07)":"rgba(0,0,0,.05)";x.beginPath();x.moveTo(0,0);x.arc(0,0,1500,-Math.PI/16,Math.PI/16);x.closePath();x.fill();}x.restore();
+  x.fillStyle=P.b;x.beginPath();x.arc(-60,H-200,520,0,Math.PI*2);x.fill();
+  x.fillStyle=P.a;x.beginPath();x.arc(W+80,H-520,380,0,Math.PI*2);x.fill();
+  x.fillStyle=P.a;x.beginPath();x.arc(120,300,150,0,Math.PI*2);x.fill();
+  x.strokeStyle=P.ink;x.lineWidth=14;x.beginPath();x.arc(120,300,205,0,Math.PI*2);x.stroke();
+  estrella(930,250,74,"#fff",0.3);estrella(985,1010,46,P.a,0);estrella(110,1090,56,"#fff",0.5);estrella(985,1640,40,"#fff",0.2);
+  garabato(840,520,P.ink,-0.3);garabato(230,1560,"#fff",0.25);
+  banda("NIHONGO N5",W/2,170,-4,P.ink,"#fff",50);
   function texto(){
-    x.textAlign="center";x.fillStyle="rgba(255,255,255,.88)";x.font="700 50px "+F;x.fillText(String(o.titulo).toUpperCase(),W/2,1130);
-    x.fillStyle="#fff";var y=lineas(o.grande,"800 108px "+F,1260,124,930)+40;
-    x.fillStyle="rgba(255,255,255,.92)";(o.lineas||[]).forEach(function(t){y=lineas(t,"500 52px "+F,y,74,930);});
-    x.fillStyle="rgba(255,255,255,.75)";x.font="500 40px "+F;x.fillText("Aprendiendo japonés · camino al JLPT N5",W/2,H-140);
+    var y;
+    if(o.num!==undefined){var ns=String(o.num),size=ns.length>=4?330:ns.length===3?420:520;pop(ns,W/2,1130,size,18);y=1225;}
+    else{var ls=parte(o.grande,900,"800 118px "+F);y=1010-(ls.length-1)*60;ls.forEach(function(l){pop(l,W/2,y,118,10);y+=132;});y+=6;}
+    banda(String(o.banda).toUpperCase(),W/2,y,3,P.a,P.ink,60);y+=o.semana?120:150;
+    if(o.semana){
+      var t=today(),cal=st.cal||{},r=50,gap=138,x0=W/2-gap*3,fl=new Path2D("M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2.4 1.2-3.8 2.4-5 0 2.2.8 3.4 2 3.6C10.8 8.5 10 6 12 2z");
+      for(k=0;k<7;k++){var d=t-6+k,v=cal[d]||0,cx=x0+k*gap,dt=new Date();dt.setDate(dt.getDate()-(6-k));
+        x.fillStyle=v===1?"#fff":v===2?"#bfe3ff":"rgba(255,255,255,.22)";x.beginPath();x.arc(cx,y+40,r,0,Math.PI*2);x.fill();
+        if(v===1){x.save();x.translate(cx-39,y-2);x.scale(3.25,3.25);x.fillStyle="#f2711c";x.fill(fl);x.restore();}
+        else if(v===2){x.fillStyle="#2b6fd6";x.font="800 56px "+F;x.textAlign="center";x.textBaseline="middle";x.fillText("✶",cx,y+42);}
+        x.fillStyle="#fff";x.font="800 34px "+F;x.textAlign="center";x.textBaseline="middle";x.fillText("DLMXJVS".charAt(dt.getDay()),cx,y+126);}
+      y+=250;
+    }
+    var rot=[-3,2,-2,3],cab=Math.max(1,Math.floor((H-170-y)/112)+1);(o.chips||[]).slice(0,Math.min(4,cab)).forEach(function(c,i){banda(c,W/2+(i%2?46:-46),y+i*112,rot[i],i%2?"#fff":P.ink,i%2?P.ink:"#fff",46);});
+    x.fillStyle="rgba(255,255,255,.92)";x.font="700 38px "+F;x.textAlign="center";x.textBaseline="middle";x.fillText("Aprendiendo japonés · camino al JLPT N5",W/2,H-86);
     cv.toBlob(function(b){
       if(!b){toast("No se pudo crear la imagen");return;}
-      try{ovFile=new File([b],"nihongo-logro.png",{type:"image/png"});}catch(e){ovFile=null;}
+      try{ovFile=new File([b],"nihongo-"+(o.tipo||"logro")+".png",{type:"image/png"});}catch(e){ovFile=null;}
       $("ov-img").src=URL.createObjectURL(b);
       var puede=false;try{puede=!!(ovFile&&navigator.canShare&&navigator.canShare({files:[ovFile]}));}catch(e){}
       $("ov-share").hidden=!puede;$("ov").hidden=false;
     },"image/png");
   }
-  var im=new Image();im.onload=function(){x.drawImage(im,W/2-290,400,580,580);texto();};im.onerror=texto;
-  im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(nigi("fiesta",580).replace("<svg ","<svg xmlns=\"http://www.w3.org/2000/svg\" "));
+  var cy=o.num!==undefined?480:520,im=new Image();
+  im.onload=function(){x.fillStyle=P.ink;x.beginPath();x.arc(W/2+14,cy+18,262,0,Math.PI*2);x.fill();x.fillStyle="#fff";x.beginPath();x.arc(W/2,cy,262,0,Math.PI*2);x.fill();x.drawImage(im,W/2-245,cy-250,490,490);texto();};
+  im.onerror=texto;
+  im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(nigi("fiesta",540,false,null,true).replace("<svg ","<svg xmlns=\"http://www.w3.org/2000/svg\" "));
 }
-function pie(){var st=S.stats,n=rachaViva()?(st.streak||0):0;return ["Racha de "+n+(n===1?" día":" días")+" · Nivel "+nivel(st.xp)+" "+nombreNivel(nivel(st.xp)),(st.xp||0)+" puntos · "+count(S.vocab)+" palabras"];}
+function miles(n){return String(n||0).replace(/\B(?=(\d{3})+(?!\d))/g,".");}
+function pie(){var st=S.stats,n=rachaViva()?(st.streak||0):0,nv=nivel(st.xp);return ["Racha de "+n+(n===1?" día":" días"),"Nivel "+nv+" · "+nombreNivel(nv),miles(st.xp)+" puntos",count(S.vocab)+" palabras"];}
 document.addEventListener("click",function(e){
   var t=e.target,l=t.closest("[data-logro]");
-  if(l){compartir({titulo:"Logro conseguido",grande:l.dataset.logro,lineas:pie()});return;}
-  if(t.closest("[data-share-racha]")){var n=rachaViva()?(S.stats.streak||0):0;compartir({titulo:"Mi racha de japonés",grande:n+(n===1?" día seguido":" días seguidos"),lineas:pie().slice(1)});return;}
-  if(t.closest("[data-share-anio]")){var y=anio();compartir({titulo:"Mi "+new Date().getFullYear()+" en japonés",grande:y.dias+(y.dias===1?" día practicando":" días practicando"),lineas:[y.xp+" puntos · "+y.ses+" sesiones",(y.n?Math.round(y.ok/y.n*100):0)+" % de acierto · mejor racha "+Math.max(y.best||0,S.stats.streak||0)]});return;}
+  if(l){compartir({tipo:"logro",grande:l.dataset.logro,banda:"Logro desbloqueado",chips:pie()});return;}
+  if(t.closest("[data-share-racha]")){var n=rachaViva()?(S.stats.streak||0):0;compartir({tipo:"racha",num:n,banda:n===1?"día de racha":"días de racha",semana:true,chips:pie().slice(1,3).concat(["Récord: "+Math.max(S.stats.best||0,n)+" días"])});return;}
+  if(t.closest("[data-share-anio]")){var y=anio();compartir({tipo:"anio",num:y.dias||0,banda:((y.dias||0)===1?"día":"días")+" de japonés en "+new Date().getFullYear(),chips:[miles(y.xp)+" puntos · "+(y.ses||0)+" sesiones",(y.n?Math.round(y.ok/y.n*100):0)+" % de acierto","Mejor racha: "+Math.max(y.best||0,S.stats.streak||0)+" días",count(S.vocab)+" palabras"]});return;}
   if(t.id==="ov-x"||t.id==="ov"){$("ov").hidden=true;return;}
   if(t.id==="ov-share"&&ovFile){try{navigator.share({files:[ovFile]}).catch(function(err){if(!err||err.name!=="AbortError")toast("No se pudo abrir el menú de compartir. Guarda la imagen manteniéndola pulsada");});}catch(err){toast("Guarda la imagen manteniéndola pulsada");}}
 });
